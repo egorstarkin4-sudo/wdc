@@ -1,0 +1,83 @@
+{
+  "version": "1.0.0",
+  "author": "Sade",
+  "settings": {
+    "theme": "auto",
+    "blurStrength": 30,
+    "gridSize": "3x3"
+  },
+  "folders": [
+    {
+      "id": "folder_games",
+      "name": "Игры & Развлечения",
+      "icon": "gamepad",
+      "x": 80,
+      "y": 80,
+      "items": [
+        {
+          "id": "item_steam",
+          "name": "Steam",
+          "path": "C:\\Program Files (x86)\\Steam\\steam.exe",
+          "target": "C:\\Program Files (x86)\\Steam\\steam.exe",
+          "iconData": "",
+          "arguments": "",
+          "workingDir": "C:\\Program Files (x86)\\Steam"
+        },
+        {
+          "id": "item_epic",
+          "name": "Epic Games",
+          "path": "C:\\Program Files (x86)\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+          "target": "C:\\Program Files (x86)\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe",
+          "iconData": "",
+          "arguments": "",
+          "workingDir": ""
+        },
+        {
+          "id": "item_discord",
+          "name": "Discord",
+          "path": "C:\\Users\\User\\AppData\\Local\\Discord\\Update.exe",
+          "target": "C:\\Users\\User\\AppData\\Local\\Discord\\app-1.0.9000\\Discord.exe",
+          "iconData": "",
+          "arguments": "--processStart Discord.exe",
+          "workingDir": ""
+        }
+      ]
+    },
+    {
+      "id": "folder_tools",
+      "name": "Инструменты & Работа",
+      "icon": "tool",
+      "x": 220,
+      "y": 80,
+      "items": [
+        {
+          "id": "item_terminal",
+          "name": "Терминал Windows",
+          "path": "wt.exe",
+          "target": "wt.exe",
+          "iconData": "",
+          "arguments": "",
+          "workingDir": ""
+        },
+        {
+          "id": "item_vscode",
+          "name": "Visual Studio Code",
+          "path": "code.cmd",
+          "target": "code.cmd",
+          "iconData": "",
+          "arguments": "",
+          "workingDir": ""
+        },
+        {
+          "id": "item_calc",
+          "name": "Калькулятор",
+          "path": "calc.exe",
+          "target": "calc.exe",
+          "iconData": "",
+          "arguments": "",
+          "workingDir": ""
+        }
+      ]
+    }
+  ]
+}

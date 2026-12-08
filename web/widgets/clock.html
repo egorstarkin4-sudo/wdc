@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WDC Clock Widget - Sade</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/clock.css">
+</head>
+<body style="background: transparent; margin: 0; padding: 20px; overflow: hidden;">
+  <!-- ================= WDC CLOCK WIDGET ================= -->
+  <div id="wdc-clock-widget" class="wdc-clock-widget" role="region" aria-label="Виджет часов WDC">
+    <!-- Декоративная подсветка / свечение -->
+    <div class="clock-glow-overlay"></div>
+
+    <div class="clock-body">
+      <!-- Верхний ряд: Время (часы : минуты : секунды) -->
+      <div class="clock-time-row">
+        <span id="clock-hours" class="clock-digits clock-hours">12</span>
+        <span class="clock-colon">:</span>
+        <span id="clock-minutes" class="clock-digits clock-minutes">00</span>
+        <span id="clock-seconds-wrap" class="clock-seconds-wrap">
+          <span class="clock-seconds-colon">:</span>
+          <span id="clock-seconds" class="clock-digits clock-seconds">00</span>
+        </span>
+        <span id="clock-ampm" class="clock-ampm" style="display: none;">PM</span>
+      </div>
+
+      <!-- Нижний ряд: Дата (день недели, число, месяц) -->
+      <div id="clock-date-row" class="clock-date-row">
+        <svg class="clock-calendar-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span id="clock-date" class="clock-date-text">Среда, 18 ноября</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/anime.min.js"></script>
+  <script src="../js/clock.js"></script>
+</body>
+</html>

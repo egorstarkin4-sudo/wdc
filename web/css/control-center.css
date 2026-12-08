@@ -1,0 +1,972 @@
+/* ==============================================================================
+   WDC Control Center (Right Shift GUI) — Ember Matte Obsidian Design
+   ============================================================================== */
+
+.wdc-cc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wdc-cc-backdrop.cc-liquid-glass-backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.wdc-cc-window {
+  position: fixed;
+  width: min(880px, calc(100vw - 48px));
+  height: min(600px, calc(100vh - 64px));
+  background: #111113;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 22px;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  display: flex;
+  overflow: hidden;
+  color: #f4f4f6;
+  cursor: grab;
+  font-family: var(--wdc-font-ui, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.24s ease;
+}
+
+.wdc-cc-window.is-dragging {
+  cursor: grabbing !important;
+}
+
+/* ==============================================================================
+   Left Sidebar (Ember Style)
+   ============================================================================== */
+.wdc-cc-sidebar {
+  width: 242px;
+  flex-shrink: 0;
+  background: #141416;
+  border-right: 1px solid rgba(255, 255, 255, 0.065);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 16px;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.wdc-cc-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.wdc-cc-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px;
+}
+
+.wdc-cc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  font-family: var(--wdc-font-brand, var(--wdc-font-ui, 'Inter', sans-serif));
+}
+
+.wdc-cc-brand-mark {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wdc-cc-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #71717a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.wdc-cc-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #f4f4f6;
+}
+
+/* Search Bar */
+.wdc-cc-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: #1a1a1d;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  transition: border-color 0.15s ease;
+}
+
+.wdc-cc-search-box:focus-within {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.wdc-cc-search-box svg {
+  color: #71717a;
+  flex-shrink: 0;
+}
+
+.wdc-cc-search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f4f4f6;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+
+.wdc-cc-search-input::placeholder {
+  color: #63636b;
+}
+
+.wdc-cc-kbd {
+  font-size: 10px;
+  font-weight: 600;
+  color: #8e8e93;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  padding: 2px 5px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+/* Navigation */
+.wdc-cc-section-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #63636b;
+  padding: 4px 8px 2px;
+  letter-spacing: 0.02em;
+}
+
+.wdc-cc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wdc-cc-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.wdc-cc-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wdc-cc-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: #e4e4e7;
+}
+
+.wdc-cc-nav-btn.active {
+  background: linear-gradient(180deg, #27272c 0%, #1d1d21 100%);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Bottom Quick Modules (Ember "Plans" style with colored dots) */
+.wdc-cc-sidebar-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  margin: 2px 0;
+}
+
+.wdc-cc-quick-modules {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wdc-cc-module-dot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 31px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.wdc-cc-module-dot-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f4f6;
+}
+
+.wdc-cc-dot-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wdc-cc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.wdc-cc-module-dot-row.is-off .wdc-cc-dot {
+  opacity: 0.28;
+  transform: scale(0.82);
+}
+
+.wdc-cc-dot-status {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #71717a;
+}
+
+.wdc-cc-module-dot-row:not(.is-off) .wdc-cc-dot-status {
+  color: #34d399;
+}
+
+/* ==============================================================================
+   Right Main Content Area
+   ============================================================================== */
+.wdc-cc-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #111113;
+}
+
+.wdc-cc-topbar {
+  height: 52px;
+  flex-shrink: 0;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.wdc-cc-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d4d4d8;
+}
+
+.wdc-cc-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 26px 28px;
+}
+
+.wdc-cc-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.wdc-cc-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.wdc-cc-page {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  will-change: transform, opacity;
+  transform-origin: center top;
+}
+
+.wdc-cc-page.active {
+  display: flex;
+}
+
+.wdc-cc-hero-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin-bottom: 4px;
+  font-family: var(--wdc-font-heading, var(--wdc-font-ui, 'Inter', sans-serif));
+}
+
+.wdc-cc-hero-title span {
+  color: #52525b;
+  font-weight: 500;
+}
+
+/* Cards */
+.wdc-cc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wdc-cc-card {
+  background: linear-gradient(180deg, #18181b 0%, #141417 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.16s ease;
+}
+
+.wdc-cc-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.wdc-cc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wdc-cc-card-kicker {
+  font-size: 12px;
+  color: #8e8e93;
+  font-weight: 500;
+}
+
+.wdc-cc-card-val {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.wdc-cc-card-sub {
+  font-size: 11.5px;
+  color: #71717a;
+}
+
+.wdc-cc-card-sub .ok {
+  color: #34d399;
+}
+
+/* Setting Rows inside Cards */
+.wdc-cc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.wdc-cc-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wdc-cc-row:first-child {
+  padding-top: 0;
+}
+
+.wdc-cc-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wdc-cc-row-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #f4f4f6;
+}
+
+.wdc-cc-row-desc {
+  font-size: 11.5px;
+  color: #71717a;
+}
+
+/* Toggle Switch */
+.wdc-cc-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.wdc-cc-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.wdc-cc-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #27272a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wdc-cc-slider::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #d4d4d8;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.wdc-cc-switch input:checked + .wdc-cc-slider {
+  background: var(--island-accent, #007AFF);
+  border-color: transparent;
+}
+
+.wdc-cc-switch input:checked + .wdc-cc-slider::before {
+  transform: translateX(18px);
+  background: var(--island-on-accent, #ffffff);
+}
+
+/* Segmented Control */
+.wdc-cc-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #101012;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.wdc-cc-seg-btn {
+  border: none;
+  background: transparent;
+  color: #8e8e93;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.wdc-cc-seg-btn:hover {
+  color: #e4e4e7;
+}
+
+.wdc-cc-seg-btn.active {
+  background: #27272c;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Color Swatches */
+.wdc-cc-colors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wdc-cc-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.wdc-cc-swatch:hover {
+  transform: scale(1.12);
+}
+
+.wdc-cc-swatch.active {
+  border-color: #ffffff;
+  transform: scale(1.12);
+}
+
+/* Action Buttons */
+.wdc-cc-btn {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: #1f1f24;
+  color: #f4f4f6;
+  font-size: 12px;
+  font-weight: 550;
+  font-family: inherit;
+  padding: 7px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.wdc-cc-btn:hover {
+  background: #2a2a30;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.wdc-cc-btn.primary {
+  background: var(--island-accent, #007AFF);
+  color: var(--island-on-accent, #ffffff);
+  border-color: transparent;
+}
+
+.wdc-cc-btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+/* Hotkey Rebind Button */
+.wdc-cc-hotkey-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wdc-cc-hotkey-btn {
+  min-width: 96px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #1c1c21;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.wdc-cc-hotkey-btn:hover {
+  background: #27272e;
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.wdc-cc-hotkey-btn.is-recording {
+  background: color-mix(in srgb, var(--island-accent, #007AFF) 26%, #18181d);
+  border-color: var(--island-accent, #007AFF);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--island-accent, #007AFF) 28%, transparent);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-hotkey-btn {
+  background: rgba(8, 10, 18, 0.38);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-hotkey-btn.is-recording {
+  background: color-mix(in srgb, var(--island-accent, #007AFF) 42%, rgba(8, 10, 18, 0.45));
+  border-color: #ffffff;
+}
+
+/* Range Slider (e.g. Folder Transparency 0-100%) */
+.wdc-cc-range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+
+.wdc-cc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+  cursor: pointer;
+}
+
+.wdc-cc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--island-accent, #007AFF);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.wdc-cc-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--island-accent, #007AFF) 28%, transparent);
+}
+
+.wdc-cc-range-val {
+  min-width: 40px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #f4f4f6;
+}
+
+/* ==============================================================================
+   iOS 26 Liquid Glass Mode for Control Center (единая стеклянная поверхность без шва)
+   ============================================================================== */
+.wdc-cc-window.cc-liquid-glass {
+  background:
+    radial-gradient(
+      420px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.20),
+      rgba(255, 255, 255, 0) 68%
+    ),
+    var(--lg-sheen),
+    color-mix(in srgb, var(--island-accent, #007AFF) 10%, rgba(14, 18, 28, 0.52)) !important;
+  backdrop-filter: var(--lg-backdrop) !important;
+  -webkit-backdrop-filter: var(--lg-backdrop) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.46), 0 4px 14px rgba(0, 0, 0, 0.24) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+/* Непрерывный стеклянный ободок поверх сайдбара и основной области — без ступеньки и разрыва */
+.wdc-cc-window.cc-liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 20;
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.58),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 1px rgba(255, 255, 255, 0.20),
+    inset -1px 0 1px rgba(170, 215, 255, 0.18);
+}
+
+.wdc-cc-window.cc-liquid-glass:hover {
+  border-color: rgba(255, 255, 255, 0.46) !important;
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-sidebar {
+  background: transparent;
+  border-right-color: rgba(255, 255, 255, 0.12);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-main {
+  background: transparent;
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-topbar {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(12, 16, 26, 0.34) 100%);
+  border-color: rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-search-box,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-seg {
+  background: rgba(8, 10, 18, 0.34);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-nav-btn,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-module-dot-row,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-breadcrumb,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-seg-btn {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-nav-btn.active,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-seg-btn.active {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-row-desc,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-card-kicker,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-card-sub,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-section-label,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-search-input::placeholder,
+.wdc-cc-window.cc-liquid-glass .wdc-cc-icon-btn {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.wdc-cc-window.cc-liquid-glass .wdc-cc-hero-title span {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* Typography Preset Classes */
+body.font-preset-combo {
+  --wdc-font-ui: 'Golos Text', 'Inter', sans-serif;
+  --wdc-font-heading: 'Literata', Georgia, serif;
+  --wdc-font-brand: 'Montserrat', 'Inter', sans-serif;
+  font-family: var(--wdc-font-ui) !important;
+}
+
+body.font-preset-mono {
+  --wdc-font-ui: 'JetBrains Mono', Consolas, monospace;
+  --wdc-font-heading: 'JetBrains Mono', Consolas, monospace;
+  --wdc-font-brand: 'JetBrains Mono', Consolas, monospace;
+  font-family: var(--wdc-font-ui) !important;
+}
+
+body.font-preset-rounded {
+  --wdc-font-ui: 'Nunito', 'Inter', sans-serif;
+  --wdc-font-heading: 'Nunito', 'Inter', sans-serif;
+  --wdc-font-brand: 'Nunito', 'Inter', sans-serif;
+  font-family: var(--wdc-font-ui) !important;
+}
+
+body.font-preset-pixel {
+  --wdc-font-ui: 'Silkscreen', 'Press Start 2P', monospace;
+  --wdc-font-heading: 'Silkscreen', 'Press Start 2P', monospace;
+  --wdc-font-brand: 'Silkscreen', 'Press Start 2P', monospace;
+  font-family: var(--wdc-font-ui) !important;
+}
+
+/* ==============================================================================
+   Control Center Size Presets: Minimalist / Medium (default) / Large
+   ============================================================================== */
+.wdc-cc-window.cc-size-minimal {
+  width: min(680px, calc(100vw - 48px));
+  height: min(476px, calc(100vh - 64px));
+  border-radius: 18px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-sidebar {
+  width: 186px;
+  padding: 12px 10px 10px;
+  gap: 7px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-search-box {
+  height: 30px;
+  padding: 0 8px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-kbd {
+  display: none;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-section-label {
+  padding: 2px 6px 0;
+  font-size: 10.5px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-nav {
+  gap: 2px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-nav-btn {
+  height: 29px;
+  font-size: 12px;
+  padding: 0 8px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-quick-modules {
+  gap: 1px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-module-dot-row {
+  height: 24px;
+  font-size: 11.5px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-topbar {
+  height: 44px;
+  padding: 0 18px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-scroll {
+  padding: 14px 18px 18px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-page {
+  gap: 10px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-hero-title {
+  font-size: 21px;
+  margin-bottom: 2px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-grid-2 {
+  gap: 8px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-card {
+  padding: 12px 14px;
+  gap: 8px;
+  border-radius: 12px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-card-val {
+  font-size: 18px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-card-sub,
+.wdc-cc-window.cc-size-minimal .wdc-cc-row-desc {
+  display: none;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-row {
+  padding: 6px 0;
+  gap: 10px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-row-title {
+  font-size: 12.5px;
+}
+
+.wdc-cc-window.cc-size-minimal .wdc-cc-seg-btn {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+
+/* Large Preset */
+.wdc-cc-window.cc-size-large {
+  width: min(1080px, calc(100vw - 48px));
+  height: min(720px, calc(100vh - 64px));
+  border-radius: 26px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-sidebar {
+  width: 272px;
+  padding: 22px 18px 20px;
+  gap: 16px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-brand {
+  font-size: 18px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-search-box {
+  height: 40px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-nav-btn {
+  height: 40px;
+  font-size: 14px;
+  padding: 0 12px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-module-dot-row {
+  height: 34px;
+  font-size: 13.5px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-topbar {
+  height: 58px;
+  padding: 0 32px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-breadcrumb {
+  font-size: 14px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-scroll {
+  padding: 28px 32px 34px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-page {
+  gap: 20px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-hero-title {
+  font-size: 34px;
+  margin-bottom: 6px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-grid-2 {
+  gap: 16px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-card {
+  padding: 20px 22px;
+  gap: 14px;
+  border-radius: 16px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-card-kicker {
+  font-size: 13px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-card-val {
+  font-size: 26px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-card-sub {
+  font-size: 12.5px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-row {
+  padding: 10px 0;
+  gap: 18px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-row-title {
+  font-size: 14.5px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-row-desc {
+  font-size: 12.5px;
+}
+
+.wdc-cc-window.cc-size-large .wdc-cc-seg-btn {
+  font-size: 12.5px;
+  padding: 6px 12px;
+}

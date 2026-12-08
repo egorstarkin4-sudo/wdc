@@ -1,0 +1,1073 @@
+/* ==========================================================================
+   WDC (Windows Desktop Customizer) Stylesheet
+   Author: Sade
+   Style: Glassmorphism / Fluent Squircle / iOS & Android Folder Aesthetic
+   ========================================================================== */
+
+/* ==========================================================================
+   Типографика: Подключение локального шрифта Inter (Variable + Static Fallbacks)
+   Лицензия: SIL Open Font License 1.1 (см. web/assets/fonts/LICENSE.txt)
+   ========================================================================== */
+
+/* Основной вариативный шрифт (поддерживает любую насыщенность от 100 до 900) */
+@font-face {
+  font-family: 'WDC Font';
+  src: url('../assets/fonts/Inter-Variable.woff2') format('woff2-variations'),
+       url('../assets/fonts/Inter-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0100-017F, U+0180-024F, U+0400-04FF, U+0500-052F, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F;
+}
+
+/* Статические фолбэки (Regular 400, SemiBold 600, Bold 700) */
+@font-face {
+  font-family: 'WDC Font Static';
+  src: url('../assets/fonts/Inter-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'WDC Font Static';
+  src: url('../assets/fonts/Inter-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'WDC Font Static';
+  src: url('../assets/fonts/Inter-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Стек шрифтов с безопасными системными фолбэками */
+  --font-main: 'WDC Font', 'WDC Font Static', -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Тёмная тема (по умолчанию) */
+  --bg-glass-primary: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  --bg-glass-card: rgba(25, 28, 36, 0.68);
+  --bg-glass-hover: rgba(255, 255, 255, 0.18);
+  --bg-glass-active: rgba(255, 255, 255, 0.25);
+  --border-glass: 1px solid rgba(255, 255, 255, 0.18);
+  --border-glass-bright: 1px solid rgba(255, 255, 255, 0.32);
+  --shadow-glass: 0 16px 40px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --shadow-tile: 0 8px 24px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  --text-main: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.70);
+  --text-dimmed: rgba(255, 255, 255, 0.45);
+  --accent-color: var(--island-accent, #007AFF);
+  --accent-glow: var(--island-accent-glow, rgba(0, 122, 255, 0.45));
+  --danger-color: #ff4d4f;
+  
+  --blur-amount: 30px;
+  --saturate-amount: 180%;
+  
+  --radius-folder: 32px;
+  --radius-tile: 28px;
+  --radius-icon: 22px;
+  --radius-button: 16px;
+  --radius-sm: 10px;
+}
+
+/* Светлая тема */
+@media (prefers-color-scheme: light) {
+  body[data-theme="auto"],
+  body[data-theme="light"] {
+    --bg-glass-primary: linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.40));
+    --bg-glass-card: rgba(245, 247, 250, 0.75);
+    --bg-glass-hover: rgba(255, 255, 255, 0.75);
+    --bg-glass-active: rgba(255, 255, 255, 0.85);
+    --border-glass: 1px solid rgba(255, 255, 255, 0.75);
+    --border-glass-bright: 1px solid rgba(255, 255, 255, 0.95);
+    --shadow-glass: 0 16px 40px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --shadow-tile: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.80);
+    --text-main: #111827;
+    --text-muted: rgba(17, 24, 39, 0.75);
+    --text-dimmed: rgba(17, 24, 39, 0.50);
+  }
+}
+
+body[data-theme="dark"] {
+  --bg-glass-primary: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  --bg-glass-card: rgba(25, 28, 36, 0.68);
+  --bg-glass-hover: rgba(255, 255, 255, 0.18);
+  --bg-glass-active: rgba(255, 255, 255, 0.25);
+  --border-glass: 1px solid rgba(255, 255, 255, 0.18);
+  --border-glass-bright: 1px solid rgba(255, 255, 255, 0.32);
+  --shadow-glass: 0 16px 40px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --shadow-tile: 0 8px 24px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  --text-main: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.70);
+  --text-dimmed: rgba(255, 255, 255, 0.45);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-feature-settings: 'cv05' 1, 'cv11' 1, 'ss01' 1; /* Чистый ноль, одноэтажная 'a', 'l' с хвостиком */
+}
+
+/* Глобальный запрет браузерного перетаскивания любых изображений */
+img {
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  background: transparent !important;
+}
+
+/* ==========================================================================
+   Рабочая поверхность (Desktop Surface)
+   ========================================================================== */
+
+.desktop-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Пропускаем клики на пустых зонах */
+}
+
+/* ==========================================================================
+   Миниатюрная плитка папки на рабочем столе (Closed Tile Widget)
+   ========================================================================== */
+
+.folder-tile-widget {
+  position: absolute;
+  width: 104px;
+  cursor: pointer;
+  pointer-events: auto; /* Включаем клики для самой плитки */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  touch-action: none;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform, left, top;
+  z-index: 10;
+}
+
+.folder-tile-widget:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.folder-tile-widget.dragging {
+  opacity: 0.95;
+  cursor: grabbing !important;
+  z-index: 9999 !important;
+  transition: none !important; /* Отключаем transition при drag, чтобы исключить отставание и рывки */
+  will-change: transform;
+}
+
+/* Подсветка целевой ячейки сетки при перетаскивании папки */
+.folder-grid-ghost {
+  position: fixed;
+  width: 96px;
+  height: 96px;
+  margin-left: 4px;
+  border-radius: 24px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 24px rgba(0, 199, 190, 0.22), inset 0 0 12px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 5;
+  transition: left 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              top 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.15s ease;
+}
+
+.folder-tile-widget.dragging .folder-tile-glass {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 120, 212, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+}
+
+.folder-tile-glass {
+  width: 96px;
+  height: 96px;
+  background: color-mix(in srgb, var(--accent-color, #007AFF) 18%, rgba(20, 24, 36, 0.72));
+  backdrop-filter: blur(var(--blur-amount)) saturate(var(--saturate-amount));
+  -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--saturate-amount));
+  border: 1px solid color-mix(in srgb, var(--accent-color, #007AFF) 40%, rgba(255, 255, 255, 0.22));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.40), 0 0 16px color-mix(in srgb, var(--accent-color, #007AFF) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-tile);
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  align-items: center;
+  justify-items: center;
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out;
+  pointer-events: none !important; /* Все клики переходят на саму плитку .folder-tile-widget */
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.folder-tile-glass * {
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+}
+
+.folder-tile-widget:hover .folder-tile-glass {
+  border-color: color-mix(in srgb, var(--accent-color, #007AFF) 65%, rgba(255, 255, 255, 0.50));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 22px color-mix(in srgb, var(--accent-color, #007AFF) 50%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Подсветка плитки при перетаскивании файла/ярлыка на неё */
+.folder-tile-widget.drag-over {
+  transform: scale(1.08);
+}
+
+.folder-tile-widget.drag-over .folder-tile-glass {
+  border-color: var(--accent-color, #007AFF);
+  box-shadow: 0 0 28px var(--accent-color, #007AFF), inset 0 0 18px color-mix(in srgb, var(--accent-color, #007AFF) 50%, transparent);
+}
+
+/* Мини-иконки внутри закрытой плитки (предпросмотр как в iOS / Android) */
+.mini-icon-preview {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  object-fit: cover;
+  overflow: hidden;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+}
+
+.mini-icon-placeholder {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* Подпись под плиткой папки на рабочем столе */
+.folder-tile-label {
+  margin-top: 8px;
+  font-size: 11.5px;
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  font-weight: 550;
+  color: #ffffff;
+  text-align: center;
+  max-width: 100px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.015em;
+}
+
+/* ==========================================================================
+   Подложка (Backdrop)
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  z-index: 100;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   Развёрнутая папка (Expanded Folder View) — 3x3 сетка
+   ========================================================================== */
+
+.expanded-folder-view {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 8vh;
+  margin: auto;
+  width: 360px;
+  height: fit-content;
+  max-height: 85vh;
+  background: rgba(18, 22, 34, 0.80);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border-radius: 28px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+  pointer-events: auto;
+  opacity: 0;
+  transform: scale(0.85);
+  transform-origin: center center;
+  overflow: visible; /* ВАЖНО: overflow: visible разрешает круглым стрелкам парить снаружи папки */
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.expanded-folder-view.drag-over {
+  border-color: var(--accent-color, #007AFF);
+  box-shadow: 0 0 35px var(--accent-color, #007AFF), inset 0 0 20px color-mix(in srgb, var(--accent-color, #007AFF) 40%, transparent);
+}
+
+/* Шапка папки */
+.folder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.folder-title-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-title {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  letter-spacing: -0.015em;
+}
+
+.folder-title-input {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--accent-color);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  outline: none;
+  width: 180px;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  pointer-events: auto !important;
+  cursor: text !important;
+}
+
+.folder-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Кнопки-иконки */
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out;
+  outline: none;
+}
+
+.icon-btn:hover {
+  background: var(--bg-glass-hover);
+  border: var(--border-glass-bright);
+  transform: scale(1.08);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn.delete-btn:hover {
+  background: rgba(255, 77, 79, 0.25);
+  color: var(--danger-color);
+  border-color: rgba(255, 77, 79, 0.4);
+}
+
+.icon-btn.close-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Тело развёрнутой папки и навигация */
+.folder-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  overflow: visible; /* Разрешаем стрелкам парить по бокам снаружи карточки */
+}
+
+/* Круглые стеклянные стрелки листания с увеличенным отступом снаружи карточки */
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-glass-primary);
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: var(--border-glass-bright);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out, opacity 0.15s ease-out;
+  z-index: 1000; /* Поверх всех слоев папки */
+  outline: none;
+  pointer-events: auto;
+}
+
+/* Вынесены на комфортное расстояние за пределы карточки папки */
+.nav-arrow.nav-prev {
+  left: -76px;
+}
+
+.nav-arrow.nav-next {
+  right: -76px;
+}
+
+.nav-arrow:hover {
+  background: var(--bg-glass-hover);
+  border-color: rgba(255, 255, 255, 0.85);
+  transform: translateY(-50%) scale(1.15);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px var(--accent-color);
+}
+
+.nav-arrow:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.nav-arrow.disabled {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Вьюпорт сетки 3x3 — строго обрезает перемещаемые иконки внутри сетки */
+.grid-viewport {
+  width: 320px;
+  height: 320px;
+  overflow: hidden; /* ВАЖНО: обрезает иконки при перетаскивании */
+  position: relative;
+  border-radius: 24px;
+}
+
+.grid-slides-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* Слайд сетки (ровно 3x3) */
+.grid-slide {
+  width: 320px;
+  height: 320px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 14px;
+  align-items: center;
+  justify-items: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+}
+
+/* Элемент иконки программы внутри 3x3 */
+.app-item {
+  width: 90px;
+  height: 94px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-icon);
+  cursor: pointer;
+  padding: 6px 4px;
+  position: relative;
+  transition: background-color 0.2s ease;
+  will-change: transform, scale;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  user-drag: none !important;
+  -webkit-user-drag: none !important;
+  touch-action: none !important;
+  pointer-events: auto !important;
+}
+
+.app-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.app-item.is-dragging {
+  z-index: 999 !important;
+  cursor: grabbing !important;
+  background: rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 122, 255, 0.55) !important;
+  pointer-events: none !important; /* Пропускаем pointer events на подлежащие слоты для swap hit-testing */
+}
+
+.app-item.drag-target-hover {
+  transform: scale(0.92);
+  background: color-mix(in srgb, var(--accent-color, #007AFF) 25%, transparent) !important;
+  border: 1px dashed var(--accent-color, #007AFF);
+}
+
+.app-item.drag-over {
+  background: color-mix(in srgb, var(--accent-color, #007AFF) 30%, transparent);
+  border: 1px dashed var(--accent-color, #007AFF);
+}
+
+.app-icon-wrapper {
+  width: 62px;
+  height: 62px;
+  border-radius: 22px;
+  overflow: hidden; /* Обрезает углы картинок ярлыков .lnk под красивый iOS/Android squircle */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  position: relative;
+  user-drag: none !important;
+  -webkit-user-drag: none !important;
+  pointer-events: none !important;
+}
+
+.app-item:hover .app-icon-wrapper {
+  transform: scale(1.08);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.40), 0 0 14px rgba(255, 255, 255, 0.35);
+}
+
+.app-item:active .app-icon-wrapper {
+  transform: scale(0.95);
+}
+
+.app-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Предотвращает сплющивание и гарантирует идеальное заполнение */
+  border-radius: 22px; /* Мягкие скруглённые углы */
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  transition: transform 0.2s ease;
+  user-drag: none !important;
+  -webkit-user-drag: none !important;
+  pointer-events: none !important;
+}
+
+.app-label {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-main);
+  text-align: center;
+  width: 82px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.1px;
+  user-drag: none !important;
+  -webkit-user-drag: none !important;
+  pointer-events: none !important;
+}
+
+/* Пустой слот для добавления программы */
+.app-item.empty-slot .app-icon-wrapper {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  color: var(--text-muted);
+}
+
+.app-item.empty-slot:hover .app-icon-wrapper {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+/* Точки пагинации (Dots indicator) */
+.pagination-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  min-height: 12px;
+}
+
+.page-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.30);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, width 0.15s ease-out, opacity 0.15s ease-out;
+}
+
+.page-dot:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.page-dot.active {
+  width: 22px;
+  border-radius: 4px;
+  background: var(--accent-color, #007AFF);
+  box-shadow: 0 0 12px var(--accent-color, #007AFF);
+}
+
+/* ==========================================================================
+   Модальный диалог "Создать / Редактировать папку"
+   ========================================================================== */
+
+.modal-dialog {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 14vh; /* Поднято выше, чтобы гарантированно отображался весь низ и кнопки */
+  margin: auto;
+  width: 480px;
+  max-width: 92vw;
+  height: fit-content;
+  max-height: 75vh;
+  background: color-mix(in srgb, var(--accent-color, #007AFF) 16%, rgba(18, 22, 34, 0.94));
+  backdrop-filter: blur(var(--blur-amount)) saturate(var(--saturate-amount));
+  -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(var(--saturate-amount));
+  border: 1px solid color-mix(in srgb, var(--accent-color, #007AFF) 50%, rgba(255, 255, 255, 0.28));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 30px color-mix(in srgb, var(--accent-color, #007AFF) 25%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-folder);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  z-index: 300;
+  pointer-events: auto;
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: center center;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-logo-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  object-fit: contain;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.modal-header h3 {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--text-main);
+  letter-spacing: -0.015em;
+}
+
+.modal-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.glass-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-button);
+  color: var(--text-main);
+  font-size: 14px;
+  outline: none;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  pointer-events: auto !important;
+  cursor: text !important;
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 12px rgba(0, 120, 212, 0.4);
+}
+
+.glass-input::placeholder {
+  color: var(--text-dimmed);
+}
+
+.search-box {
+  margin-bottom: 12px;
+}
+
+.search-input {
+  padding-left: 14px;
+}
+
+/* Список ярлыков в модальном окне */
+.shortcuts-selection-list {
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: var(--radius-button);
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.20);
+}
+
+.shortcuts-selection-list::-webkit-scrollbar {
+  width: 6px;
+}
+.shortcuts-selection-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+}
+
+.shortcut-select-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.shortcut-select-row:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.shortcut-select-row.selected {
+  background: rgba(0, 120, 212, 0.22);
+  border: 1px solid rgba(0, 120, 212, 0.45);
+}
+
+.shortcut-checkbox {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--accent-color);
+}
+
+.shortcut-row-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.shortcut-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.shortcut-row-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut-row-path {
+  font-size: 11px;
+  color: var(--text-dimmed);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Кнопки модального окна */
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+.glass-button {
+  padding: 9px 18px;
+  border-radius: var(--radius-button);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: var(--border-glass);
+  outline: none;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.glass-button.primary-btn {
+  background: var(--accent-color, #007AFF);
+  color: var(--accent-on-color, #ffffff);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent-color, #007AFF) 50%, transparent);
+}
+
+.glass-button.primary-btn:hover {
+  background: color-mix(in srgb, var(--accent-color, #007AFF) 85%, #ffffff);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent-color, #007AFF) 65%, transparent);
+  transform: translateY(-1px);
+}
+
+.glass-button.secondary-btn {
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--text-main);
+}
+
+.glass-button.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--border-glass-bright);
+}
+
+.glass-button:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   Контекстное меню
+   ========================================================================== */
+
+.glass-context-menu {
+  position: fixed;
+  background: var(--bg-glass-card);
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: var(--border-glass);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  border-radius: var(--radius-button);
+  padding: 6px;
+  min-width: 210px;
+  z-index: 500;
+  pointer-events: auto;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.menu-item:hover {
+  background: color-mix(in srgb, var(--accent-color, #007AFF) 35%, rgba(255, 255, 255, 0.12));
+}
+
+.menu-item.danger {
+  color: #ff7875;
+}
+
+.menu-item.danger:hover {
+  background: rgba(255, 77, 79, 0.22);
+}
+
+.menu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 5px 0;
+}
+
+/* ==========================================================================
+   Кастомное модальное окно подтверждения (Confirm Dialog)
+   Расположено аккуратно под меню открытой папки (под .folder-header)
+   ========================================================================== */
+
+.confirm-modal-dialog {
+  position: absolute;
+  top: 60px; /* Расположено ровно под меню/шапкой папки */
+  left: 14px;
+  right: 14px;
+  width: auto;
+  max-width: calc(100% - 28px);
+  margin: 0 auto;
+  background: rgba(18, 20, 30, 0.95);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid rgba(255, 77, 79, 0.40);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.70), 0 0 25px rgba(255, 77, 79, 0.25);
+  border-radius: 20px;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 150;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.96);
+  transform-origin: top center;
+}
+
+.confirm-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.confirm-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.confirm-icon-wrapper.danger {
+  background: rgba(255, 77, 79, 0.18);
+  border: 1px solid rgba(255, 77, 79, 0.45);
+  color: #ff4d4f;
+  box-shadow: 0 0 16px rgba(255, 77, 79, 0.35);
+}
+
+.confirm-dialog-title {
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.confirm-dialog-message {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+
+.confirm-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.confirm-dialog-footer .glass-button {
+  flex: 1;
+  justify-content: center;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.glass-button.danger-btn {
+  background: linear-gradient(135deg, #ff4d4f, #d9363e);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 16px rgba(255, 77, 79, 0.45);
+}
+
+.glass-button.danger-btn:hover {
+  background: linear-gradient(135deg, #ff6365, #e04149);
+  box-shadow: 0 6px 22px rgba(255, 77, 79, 0.65);
+  transform: translateY(-1px);
+}

@@ -1,0 +1,1020 @@
+/* ==============================================================================
+   WDC (Windows Desktop Customizer) - Dynamic Island Stylesheet
+   Author: Sade
+   Ultra-modern glassmorphic design in iOS / ColorOS style with squircle curves
+   ============================================================================== */
+
+:root {
+  --island-accent: #007AFF;
+  --island-accent-glow: rgba(0, 122, 255, 0.45);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body.island-body {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Контейнер острова, выравнивающий остров по центру сверху рабочего стола */
+.island-container {
+  position: fixed;
+  top: 10px;
+  left: 0;
+  width: 100vw;
+  height: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none; /* Прозрачные области окна пропускают клики */
+  z-index: 30;
+  touch-action: none;
+}
+
+/* Пользовательская позиция острова (после перетаскивания) — строго от центра, чтобы при смене ширины расширялся симметрично в обе стороны */
+.island-container.custom-pos {
+  left: var(--island-center-x, 50vw);
+  top: var(--island-top, 10px);
+  width: auto;
+  transform: translateX(-50%);
+  justify-content: center;
+}
+
+/* ==============================================================================
+   Главная стеклянная поверхность Dynamic Island
+   ============================================================================== */
+
+.island-surface {
+  pointer-events: auto; /* Сам остров принимает клики и мышь */
+  position: relative;
+  width: 220px;
+  height: 38px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--island-accent, #007AFF) 25%, rgba(20, 24, 36, 0.85));
+  border: 1px solid color-mix(in srgb, var(--island-accent, #007AFF) 50%, rgba(255, 255, 255, 0.28));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.50), 0 0 18px var(--island-accent-glow, rgba(0, 122, 255, 0.35)), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: center center;
+  will-change: width, height, border-radius, transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.island-surface.is-dragging {
+  cursor: grabbing !important;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.70), 0 0 28px var(--island-accent-glow, rgba(0, 122, 255, 0.60)), inset 0 1px 0 rgba(255, 255, 255, 0.50);
+}
+
+.island-surface img {
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.island-surface:hover {
+  border-color: color-mix(in srgb, var(--island-accent, #007AFF) 70%, rgba(255, 255, 255, 0.50));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 24px var(--island-accent-glow, rgba(0, 122, 255, 0.55));
+}
+
+/* Свёрнутый вид (Капсула / Pill) — активно использует акцентный цвет темы */
+.island-container.state-collapsed .island-surface {
+  background: color-mix(in srgb, var(--island-accent, #007AFF) 35%, rgba(18, 22, 34, 0.85));
+  border-color: color-mix(in srgb, var(--island-accent, #007AFF) 65%, rgba(255, 255, 255, 0.35));
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 18px var(--island-accent-glow, rgba(0, 122, 255, 0.45)), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Развёрнутый вид (Карточка) */
+.island-container.state-expanded .island-surface {
+  background: color-mix(in srgb, var(--island-accent, #007AFF) 22%, rgba(18, 22, 34, 0.88));
+  border-color: color-mix(in srgb, var(--island-accent, #007AFF) 50%, rgba(255, 255, 255, 0.28));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 22px var(--island-accent-glow, rgba(0, 122, 255, 0.40)), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Скрытое состояние (уезжает вверх за экран) */
+.island-container.state-hidden .island-surface {
+  transform: translateY(-70px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==============================================================================
+   1. СВЁРНУТЫЙ ВИД (КАПСУЛА / PILL)
+   ============================================================================== */
+
+.island-pill-view {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  gap: 10px;
+}
+
+.pill-left, .pill-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Мини-обложка трека в свёрнутом Dynamic Island */
+.pill-art-wrap {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pill-art-wrap.playing {
+  transform: scale(1.04);
+}
+
+.pill-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pill-icon {
+  display: flex;
+  align-items: center;
+  color: var(--island-accent, #38bdf8);
+}
+
+.pill-center {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+}
+
+.pill-text-marquee {
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+.pill-text {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 550;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  vertical-align: middle;
+  color: #f1f5f9;
+  will-change: transform, opacity;
+}
+
+/* Режим текста песни (Lyrics Mode) — только чистый текст по центру капсулы */
+.island-container.lyrics-mode .island-pill-view {
+  justify-content: center;
+  padding: 0 18px;
+  gap: 0;
+}
+
+.island-container.lyrics-mode .pill-left,
+.island-container.lyrics-mode .pill-right {
+  display: none !important;
+}
+
+.island-container.lyrics-mode .pill-text-marquee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.island-container.lyrics-mode .pill-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15px;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.lyric-char {
+  display: inline-block;
+  line-height: 1;
+  will-change: transform, opacity;
+}
+
+.pill-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--island-accent, #38bdf8);
+}
+
+.pill-extra-text {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--island-accent, #38bdf8);
+  margin-left: 0;
+}
+
+/* ==============================================================================
+   2. РАЗВЁРНУТЫЙ ВИД (КАРТОЧКА)
+   ============================================================================== */
+
+.island-expanded-view {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+/* Заголовок с табами */
+.expanded-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  padding-bottom: 8px;
+}
+
+.island-tabs {
+  display: flex;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px;
+  border-radius: 14px;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+  font-weight: 550;
+  padding: 4px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.tab-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.tab-btn.active {
+  background: var(--island-accent, #007AFF);
+  color: var(--island-on-accent, #ffffff);
+  box-shadow: 0 2px 10px var(--island-accent-glow, rgba(0, 122, 255, 0.45));
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-actions .mini-icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.header-actions .mini-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.header-actions .mini-icon-btn.active-pin {
+  background: var(--island-accent, #007AFF);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--island-on-accent, #ffffff);
+  box-shadow: 0 0 12px var(--island-accent-glow, rgba(0, 122, 255, 0.55));
+}
+
+/* ==============================================================================
+   ОТДЕЛЬНЫЙ ВИДЖЕТ МЕДИА-ПЛЕЕРА (Standalone Desktop Media Widget)
+   ============================================================================== */
+.media-widget-container {
+  position: fixed;
+  left: 40px;
+  top: 220px;
+  z-index: 25;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.media-widget-surface {
+  pointer-events: auto;
+  position: relative;
+  width: 288px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--island-accent, #007AFF) 22%, rgba(20, 24, 36, 0.86));
+  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  border: 1px solid color-mix(in srgb, var(--island-accent, #007AFF) 45%, rgba(255, 255, 255, 0.24));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.media-widget-surface:hover {
+  border-color: color-mix(in srgb, var(--island-accent, #007AFF) 65%, rgba(255, 255, 255, 0.45));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.media-widget-surface.is-dragging {
+  cursor: grabbing !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.68);
+}
+
+.mw-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 20px;
+}
+
+.mw-artwork-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.mw-artwork-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mw-track-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mw-track-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.mw-track-artist {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.mw-progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mw-time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.mw-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.media-widget-surface .media-btn.secondary {
+  width: 28px;
+  height: 28px;
+}
+
+.media-widget-surface .media-btn.play-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.mw-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease-out, background-color 0.15s ease-out, color 0.15s ease-out;
+  z-index: 5;
+}
+
+.media-widget-surface:hover .mw-close-btn {
+  opacity: 1;
+}
+
+.mw-close-btn:hover {
+  background: rgba(255, 69, 58, 0.32);
+  border-color: rgba(255, 69, 58, 0.5);
+  color: #ffffff;
+}
+
+/* Вкладки */
+.tab-pane {
+  display: none;
+  flex: 1;
+}
+
+.tab-pane.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Вкладка 1: Медиа-плеер --- */
+.media-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+}
+
+.media-artwork-box {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.media-artwork-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.media-details-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.media-track-title {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+.media-track-artist {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.60);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.media-progress-container {
+  margin-top: 7px;
+}
+
+.media-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  position: relative;
+  cursor: pointer;
+  transition: height 0.18s ease;
+  overflow: hidden;
+}
+
+.media-progress-track:hover {
+  height: 8px;
+}
+
+.media-progress-fill {
+  height: 100%;
+  background: var(--island-accent, #007AFF);
+  box-shadow: 0 0 10px var(--island-accent-glow, rgba(0, 122, 255, 0.45));
+  border-radius: 3px;
+  transition: width 0.15s linear;
+  pointer-events: none;
+}
+
+.media-time-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.45);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.media-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 5px;
+}
+
+.media-btn {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.media-btn.secondary {
+  width: 32px;
+  height: 32px;
+}
+
+.media-btn.play-btn {
+  width: 40px;
+  height: 40px;
+  background: var(--island-accent, #007AFF);
+  color: var(--island-on-accent, #ffffff);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px var(--island-accent-glow, rgba(0, 122, 255, 0.45));
+}
+
+.media-btn:hover {
+  transform: scale(1.12);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.media-btn.play-btn:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 6px 18px var(--island-accent-glow, rgba(0, 122, 255, 0.65));
+}
+
+.media-btn:active {
+  transform: scale(0.92);
+}
+
+/* --- Вкладка 2: Громкость звука --- */
+.volume-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+}
+
+.volume-info-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vol-icon-btn {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #38bdf8;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.vol-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.20);
+  transform: scale(1.05);
+}
+
+.volume-slider-wrapper {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.glass-range-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+  height: 24px;
+}
+
+.glass-range-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.glass-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #0078d4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.40);
+  margin-top: -6px;
+  transition: transform 0.15s ease;
+}
+
+.glass-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.vol-percent-badge {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-presets-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.vol-preset-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  font-weight: 550;
+  padding: 5px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.vol-preset-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* --- Вкладка 3: Таймер --- */
+.timer-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+}
+
+.timer-display-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.timer-digits {
+  font-size: 32px;
+  font-weight: 750;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 16px rgba(0, 120, 212, 0.45);
+}
+
+.timer-main-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.timer-btn {
+  padding: 8px 16px;
+  font-size: 12px;
+  border-radius: 12px;
+}
+
+.timer-presets-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.timer-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+  font-size: 10.5px;
+  font-weight: 550;
+  padding: 4px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.timer-chip:hover {
+  background: var(--island-accent-glow, rgba(0, 120, 212, 0.25));
+  border-color: var(--island-accent, #0078d4);
+  color: #ffffff;
+}
+
+/* --- Вкладка 4: Настройка цвета острова --- */
+.style-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 4px 6px;
+}
+
+.style-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.style-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.style-color-hex {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--island-accent, #007AFF);
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.color-palette-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.color-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  outline: none;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.color-dot:hover {
+  transform: scale(1.15);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.color-dot.active {
+  border-color: #ffffff;
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 16px var(--island-accent-glow, rgba(0, 122, 255, 0.6));
+}
+
+.custom-picker-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.custom-picker-label input[type="color"] {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.custom-color-icon {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+}
+
+/* --- Кастомный минималистичный выбор цвета (только прямоугольник + полоса оттенка) --- */
+.island-color-popover {
+  pointer-events: auto;
+  position: fixed;
+  z-index: 60;
+  width: 224px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(18, 22, 34, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.icp-sv-box {
+  position: relative;
+  width: 100%;
+  height: 136px;
+  border-radius: 10px;
+  background-color: #007AFF;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.icp-sv-white {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #ffffff, rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.icp-sv-black {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #000000, rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.icp-sv-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  left: 100%;
+  top: 0%;
+}
+
+.icp-hue-bar {
+  position: relative;
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+  cursor: ew-resize;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.icp-hue-thumb {
+  position: absolute;
+  top: 50%;
+  left: 58%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* --- Всплывающее уведомление (Caps Lock, Hotkeys) --- */
+.island-toast {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(24, 28, 42, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 50;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  animation: fadeInToast 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes fadeInToast {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}

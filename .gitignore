@@ -1,0 +1,19 @@
+# Build outputs & binaries
+build/
+bin/
+out/
+packages/
+
+# IDE & editor
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+
+# Logs & temporary debug files
+*.log
+crop_*.png
+island_crop.png
+screenshot_*.png
+check_smtc.ps1

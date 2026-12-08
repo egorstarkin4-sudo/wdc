@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows Desktop Customizer</title>
+  <link rel="preload" href="assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" type="image/png" href="assets/icons/app-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/island.css">
+  <link rel="stylesheet" href="css/clock.css">
+  <link rel="stylesheet" href="css/liquid-glass.css">
+  <link rel="stylesheet" href="css/control-center.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:wght@500;600;700&family=Montserrat:wght@700;800&family=Nunito:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap">
+</head>
+<body data-theme="auto">
+  <!-- SVG оптический фильтр преломления iOS 26 Liquid Glass (Chromium WebView2) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="wdc-liquid-glass" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="7" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="2.5" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+  <!-- ================= ДИНАМИЧЕСКИЙ ОСТРОВ (DYNAMIC ISLAND) ================= -->
+  <div id="island-container" class="island-container state-collapsed">
+    <!-- Стеклянная поверхность острова -->
+    <div id="island-surface" class="island-surface">
+
+      <!-- ================= СВЁРНУТЫЙ ВИД (КАПСУЛА / PILL) ================= -->
+      <div id="island-pill" class="island-pill-view">
+        <!-- Левая зона: мини-обложка трека / иконка -->
+        <div class="pill-left">
+          <div id="pill-media-waves" class="pill-art-wrap" title="Воспроизведение">
+            <img id="pill-art-img" class="pill-art-img" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2248%22%20fill%3D%22%23161925%22%20stroke%3D%22%23333b52%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2218%22%20fill%3D%22%23202538%22%2F%3E%3Cpath%20d%3D%22M48%2037v17a4.5%204.5%200%201%201-3-4.25V41h11v13a4.5%204.5%200%201%201-3-4.25V37H48z%22%20fill%3D%22%23007AFF%22%2F%3E%3C%2Fsvg%3E" alt="Cover">
+          </div>
+          <div id="pill-volume-icon" class="pill-icon" style="display: none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </div>
+          <div id="pill-timer-icon" class="pill-icon" style="display: none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Центральная зона: текст трека / громкость / таймер -->
+        <div class="pill-center">
+          <div id="pill-text-marquee" class="pill-text-marquee">
+            <span id="pill-text" class="pill-text">WDC Island</span>
+          </div>
+        </div>
+
+        <!-- Правая зона: бейдж / время / процент -->
+        <div class="pill-right">
+          <div id="pill-media-badge" class="pill-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            </svg>
+          </div>
+          <span id="pill-extra-text" class="pill-extra-text" style="display: none;"></span>
+        </div>
+      </div>
+
+      <!-- ================= РАЗВЁРНУТЫЙ ВИД (КАРТОЧКА) ================= -->
+      <div id="island-expanded" class="island-expanded-view" style="display: none;">
+        
+        <!-- Верхняя полоса: вкладки переключения модулей -->
+        <div class="expanded-header">
+          <div class="island-tabs">
+            <button class="tab-btn active" data-tab="media">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+              <span>Медиа</span>
+            </button>
+            <button class="tab-btn" data-tab="volume">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>Звук</span>
+            </button>
+            <button class="tab-btn" data-tab="timer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Таймер</span>
+            </button>
+            <button class="tab-btn" data-tab="style" title="Цвет острова">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20v-2a8 8 0 0 1 0-16V2z"/></svg>
+              <span>Стиль</span>
+            </button>
+          </div>
+
+          <div class="header-actions">
+            <button id="btn-detach-island" class="mini-icon-btn" title="Достать отдельный медиа-виджет на рабочий стол">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </button>
+            <button id="btn-collapse-island" class="mini-icon-btn" title="Свернуть">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Вкладка: Медиа-плеер -->
+        <div id="tab-content-media" class="tab-pane active">
+          <div class="media-card">
+            <div class="media-artwork-box">
+              <div class="artwork-disc">
+                <img id="media-art-img" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2248%22%20fill%3D%22%23161925%22%20stroke%3D%22%23333b52%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2238%22%20fill%3D%22none%22%20stroke%3D%22%23252a3b%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%223%2C3%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23252a3b%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2218%22%20fill%3D%22%23202538%22%20stroke%3D%22%233b4461%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%226%22%20fill%3D%22%230d0f17%22%2F%3E%3Cpath%20d%3D%22M48%2037v17a4.5%204.5%200%201%201-3-4.25V41h11v13a4.5%204.5%200%201%201-3-4.25V37H48z%22%20fill%3D%22%23007AFF%22%2F%3E%3C%2Fsvg%3E" alt="Album Art">
+              </div>
+            </div>
+
+            <div class="media-details-box">
+              <div class="media-title-row">
+                <div id="media-title" class="media-track-title">Нет воспроизведения</div>
+                <div id="media-artist" class="media-track-artist">Запустите плеер или браузер</div>
+              </div>
+
+              <!-- Прогресс-бар с поддержкой перемотки кликом/перетаскиванием -->
+              <div class="media-progress-container">
+                <div id="media-progress-track" class="media-progress-track" title="Перемотка трека">
+                  <div id="media-progress-fill" class="media-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="media-time-info">
+                  <span id="media-time-curr">0:00</span>
+                  <span id="media-time-total">--:--</span>
+                </div>
+              </div>
+
+              <!-- Кнопки управления треком -->
+              <div class="media-controls-row">
+                <button id="btn-media-prev" class="media-btn secondary" title="Предыдущий трек">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                    <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"></line>
+                  </svg>
+                </button>
+                <button id="btn-media-play" class="media-btn play-btn" title="Воспроизведение / Пауза">
+                  <svg id="play-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path id="play-icon-path" d="M8 5v14l11-7z"></path>
+                  </svg>
+                </button>
+                <button id="btn-media-next" class="media-btn secondary" title="Следующий трек">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                    <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Вкладка: Громкость звука -->
+        <div id="tab-content-volume" class="tab-pane">
+          <div class="volume-card">
+            <div class="volume-info-row">
+              <button id="btn-vol-mute-toggle" class="vol-icon-btn" title="Вкл / Выкл звук">
+                <svg id="vol-speaker-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+              </button>
+              <div class="volume-slider-wrapper">
+                <input type="range" id="vol-range" min="0" max="100" value="50" class="glass-range-slider">
+                <div class="volume-scale-track">
+                  <div id="vol-track-fill" class="vol-track-fill" style="width: 50%;"></div>
+                </div>
+              </div>
+              <div id="vol-percent-badge" class="vol-percent-badge">50%</div>
+            </div>
+
+            <div class="volume-presets-row">
+              <button class="vol-preset-btn" data-val="0">Тишина</button>
+              <button class="vol-preset-btn" data-val="25">25%</button>
+              <button class="vol-preset-btn" data-val="50">50%</button>
+              <button class="vol-preset-btn" data-val="75">75%</button>
+              <button class="vol-preset-btn" data-val="100">100%</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Вкладка: Таймер / Секундомер -->
+        <div id="tab-content-timer" class="tab-pane">
+          <div class="timer-card">
+            <div class="timer-display-row">
+              <div id="timer-digits" class="timer-digits">05:00</div>
+              <div class="timer-main-actions">
+                <button id="btn-timer-start" class="glass-button primary-btn timer-btn">Старт</button>
+                <button id="btn-timer-reset" class="glass-button secondary-btn timer-btn">Сброс</button>
+              </div>
+            </div>
+
+            <div class="timer-presets-row">
+              <button class="timer-chip" data-sec="60">+1 мин</button>
+              <button class="timer-chip" data-sec="300">+5 мин</button>
+              <button class="timer-chip" data-sec="600">+10 мин</button>
+              <button class="timer-chip" data-sec="1500">25 мин (Pomodoro)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Вкладка: Настройка цвета острова -->
+        <div id="tab-content-style" class="tab-pane">
+          <div class="style-card">
+            <div class="style-title-row">
+              <span class="style-title">Акцентный цвет острова</span>
+              <span id="style-color-hex" class="style-color-hex">#007AFF</span>
+            </div>
+            <div class="color-palette-row">
+              <button class="color-dot active" data-color="#007AFF" style="background: #007AFF;" title="Синий iOS"></button>
+              <button class="color-dot" data-color="#AF52DE" style="background: #AF52DE;" title="Пурпурный"></button>
+              <button class="color-dot" data-color="#FF2D55" style="background: #FF2D55;" title="Розовый / Коралл"></button>
+              <button class="color-dot" data-color="#34C759" style="background: #34C759;" title="Изумрудный"></button>
+              <button class="color-dot" data-color="#FF9500" style="background: #FF9500;" title="Оранжевый"></button>
+              <button class="color-dot" data-color="#00C7BE" style="background: #00C7BE;" title="Бирюзовый"></button>
+              <button type="button" id="btn-custom-island-color" class="color-dot custom-picker-label" title="Свой цвет">
+                <span class="custom-color-icon">+</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- /expanded -->
+
+      <!-- Всплывающий бейдж уведомления (Caps Lock, Hotkeys) -->
+      <div id="island-toast" class="island-toast" style="display: none;">
+        <span id="toast-msg" class="toast-msg">Caps Lock вкл</span>
+      </div>
+
+    </div> <!-- /surface -->
+
+    <!-- Минималистичный выбор цвета: только палитра + полоса оттенка -->
+    <div id="island-color-popover" class="island-color-popover" style="display: none;">
+      <div id="icp-sv-box" class="icp-sv-box">
+        <div class="icp-sv-white"></div>
+        <div class="icp-sv-black"></div>
+        <div id="icp-sv-thumb" class="icp-sv-thumb"></div>
+      </div>
+      <div id="icp-hue-bar" class="icp-hue-bar">
+        <div id="icp-hue-thumb" class="icp-hue-thumb"></div>
+      </div>
+    </div>
+  </div> <!-- /island-container -->
+
+  <!-- ================= ОТДЕЛЬНЫЙ ВИДЖЕТ МЕДИА-ПЛЕЕРА (STANDALONE MEDIA WIDGET) ================= -->
+  <div id="media-widget-container" class="media-widget-container" style="display: none;">
+    <div id="media-widget-surface" class="media-widget-surface">
+      <button id="mw-btn-close" class="mw-close-btn" title="Скрыть отдельный виджет">✕</button>
+
+      <div class="mw-header-row">
+        <div class="mw-artwork-box">
+          <img id="mw-art-img" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2248%22%20fill%3D%22%23161925%22%20stroke%3D%22%23333b52%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2238%22%20fill%3D%22none%22%20stroke%3D%22%23252a3b%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%223%2C3%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23252a3b%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2218%22%20fill%3D%22%23202538%22%20stroke%3D%22%233b4461%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%226%22%20fill%3D%22%230d0f17%22%2F%3E%3Cpath%20d%3D%22M48%2037v17a4.5%204.5%200%201%201-3-4.25V41h11v13a4.5%204.5%200%201%201-3-4.25V37H48z%22%20fill%3D%22%23007AFF%22%2F%3E%3C%2Fsvg%3E" alt="Album Art">
+        </div>
+        <div class="mw-track-meta">
+          <div id="mw-title" class="mw-track-title">Нет воспроизведения</div>
+          <div id="mw-artist" class="mw-track-artist">Запустите плеер</div>
+        </div>
+      </div>
+
+      <div class="mw-progress-section">
+        <div id="mw-progress-track" class="media-progress-track" title="Перемотка трека">
+          <div id="mw-progress-fill" class="media-progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="mw-time-row">
+          <span id="mw-time-curr">0:00</span>
+          <span id="mw-time-total">--:--</span>
+        </div>
+      </div>
+
+      <div class="mw-controls-row">
+        <button id="mw-btn-prev" class="media-btn secondary" title="Предыдущий трек">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="19 20 9 12 19 4 19 20"></polygon>
+            <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"></line>
+          </svg>
+        </button>
+        <button id="mw-btn-play" class="media-btn play-btn" title="Воспроизведение / Пауза">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path id="mw-play-icon-path" d="M8 5v14l11-7z"></path>
+          </svg>
+        </button>
+        <button id="mw-btn-next" class="media-btn secondary" title="Следующий трек">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный контейнер для всех папок на рабочем столе -->
+  <div id="desktop-surface" class="desktop-surface"></div>
+
+  <!-- ================= ВИДЖЕТ ЧАСОВ (WDC CLOCK WIDGET) ================= -->
+  <div id="wdc-clock-widget" class="wdc-clock-widget" role="region" aria-label="Виджет часов WDC">
+    <!-- Декоративное свечение / блик -->
+    <div class="clock-glow-overlay"></div>
+
+    <div class="clock-body">
+      <!-- Верхний ряд: Время (часы : минуты : секунды) -->
+      <div class="clock-time-row">
+        <span id="clock-hours" class="clock-digits clock-hours">12</span>
+        <span class="clock-colon">:</span>
+        <span id="clock-minutes" class="clock-digits clock-minutes">00</span>
+        <span id="clock-seconds-wrap" class="clock-seconds-wrap">
+          <span class="clock-seconds-colon">:</span>
+          <span id="clock-seconds" class="clock-digits clock-seconds">00</span>
+        </span>
+        <span id="clock-ampm" class="clock-ampm" style="display: none;">PM</span>
+      </div>
+
+      <!-- Нижний ряд: Дата (день недели, число, месяц) -->
+      <div id="clock-date-row" class="clock-date-row">
+        <svg class="clock-calendar-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span id="clock-date" class="clock-date-text">Среда, 18 ноября</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Полупрозрачный фон-подложка при разворачивании папки или открытии модального окна -->
+  <div id="modal-backdrop" class="modal-backdrop"></div>
+
+  <!-- Модальное окно развёрнутой папки (iOS/Android 3x3 сетка) -->
+  <div id="expanded-folder-view" class="expanded-folder-view" style="display: none;">
+    <div class="folder-header">
+      <div class="folder-title-container">
+        <span id="folder-title-text" class="folder-title" title="Нажмите, чтобы переименовать">Папка</span>
+        <input type="text" id="folder-title-input" class="folder-title-input" style="display: none;" maxlength="40">
+        <button id="btn-rename-folder" class="icon-btn edit-btn" title="Переименовать">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="folder-actions">
+        <button id="btn-add-programs" class="icon-btn" title="Добавить программы">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="btn-delete-folder" class="icon-btn delete-btn" title="Удалить папку">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </button>
+        <button id="btn-close-folder" class="icon-btn close-btn" title="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Кастомное сообщение подтверждения удаления прямо ПОД МЕНЮ ПАПКИ -->
+    <div id="confirm-dialog" class="confirm-modal-dialog" style="display: none;">
+      <div class="confirm-header-row">
+        <div class="confirm-icon-wrapper danger" id="confirm-dialog-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </div>
+        <h3 id="confirm-dialog-title" class="confirm-dialog-title">Удалить папку?</h3>
+      </div>
+      <p id="confirm-dialog-message" class="confirm-dialog-message">Папка исчезнет с рабочего стола. Файлы и ярлыки на компьютере останутся.</p>
+      <div class="confirm-dialog-footer">
+        <button id="btn-confirm-cancel" class="glass-button secondary-btn">Отмена</button>
+        <button id="btn-confirm-ok" class="glass-button danger-btn">Удалить</button>
+      </div>
+    </div>
+
+    <!-- Область сетки 3x3 со слайдами -->
+    <div class="folder-body">
+      <!-- Стрелка влево -->
+      <button id="btn-prev-page" class="nav-arrow nav-prev" title="Предыдущая страница">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Контейнер слайдов сетки 3x3 -->
+      <div id="grid-viewport" class="grid-viewport">
+        <div id="grid-slides-container" class="grid-slides-container"></div>
+      </div>
+
+      <!-- Стрелка вправо -->
+      <button id="btn-next-page" class="nav-arrow nav-next" title="Следующая страница">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Индикатор страниц (точки пагинации) -->
+    <div id="pagination-dots" class="pagination-dots"></div>
+  </div>
+
+  <!-- Модальный диалог "Создать / Редактировать папку" -->
+  <div id="create-modal" class="modal-dialog" style="display: none;">
+    <div class="modal-header">
+      <div class="modal-title-row">
+        <img src="assets/icons/app-icon.png" class="app-logo-badge" alt="WDC Logo">
+        <h3 id="modal-heading">Новая папка</h3>
+      </div>
+      <button id="btn-modal-close" class="icon-btn close-btn" title="Закрыть">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-content">
+      <div class="form-group">
+        <label for="input-new-folder-name">Название папки</label>
+        <input type="text" id="input-new-folder-name" class="glass-input" placeholder="Игры, Офис" maxlength="40">
+      </div>
+
+      <div class="form-group">
+        <div class="section-title-row">
+          <label>Программы</label>
+          <button id="btn-browse-file" class="glass-button secondary-btn" title="Выбрать файл .exe через проводник">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Обзор...</span>
+          </button>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="input-search-shortcuts" class="glass-input search-input" placeholder="Поиск">
+        </div>
+
+        <div id="shortcuts-selection-list" class="shortcuts-selection-list">
+          <!-- Заполняется динамически -->
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="btn-modal-cancel" class="glass-button secondary-btn">Отмена</button>
+      <button id="btn-modal-submit" class="glass-button primary-btn">Сохранить папку</button>
+    </div>
+  </div>
+
+  <!-- Кастомное контекстное меню для иконки программы -->
+  <div id="app-context-menu" class="glass-context-menu" style="display: none;">
+    <div class="menu-item" id="ctx-launch">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      <span>Запустить</span>
+    </div>
+    <div class="menu-item" id="ctx-run-admin">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      <span>Запуск от имени администратора</span>
+    </div>
+    <div class="menu-item" id="ctx-show-explorer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      <span>Показать в проводнике</span>
+    </div>
+    <div class="menu-divider"></div>
+    <div class="menu-item danger" id="ctx-remove-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      <span>Удалить из папки</span>
+    </div>
+  </div>
+
+  <!-- Кастомное контекстное меню для плитки папки на рабочем столе -->
+  <div id="folder-tile-context-menu" class="glass-context-menu" style="display: none;">
+    <div class="menu-item" id="ctx-folder-open">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      <span>Открыть папку</span>
+    </div>
+    <div class="menu-item" id="ctx-folder-add">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>Добавить программы</span>
+    </div>
+    <div class="menu-divider"></div>
+    <div class="menu-item" id="ctx-folder-snap-grid">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span id="ctx-folder-snap-grid-label">Сетка папок: Вкл</span>
+    </div>
+    <div class="menu-item" id="ctx-folder-align-all">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="14" x2="3" y2="14"></line><line x1="21" y1="18" x2="3" y2="18"></line></svg>
+      <span>Выровнять все по сетке</span>
+    </div>
+    <div class="menu-divider"></div>
+    <div class="menu-item danger" id="ctx-folder-delete">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+      <span>Удалить папку с экрана</span>
+    </div>
+  </div>
+
+  <!-- Кастомное контекстное меню для виджета часов -->
+  <div id="clock-context-menu" class="glass-context-menu clock-context-menu" style="display: none;">
+    <div class="menu-header-title">Настройки часов</div>
+    <div class="menu-item" id="ctx-clock-format">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="ctx-clock-format-label">Формат: 24 часа</span>
+    </div>
+    <div class="menu-item" id="ctx-clock-seconds">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v4"/><path d="M12 18v4"/></svg>
+      <span id="ctx-clock-seconds-label">Секунды: Вкл</span>
+    </div>
+    <div class="menu-item" id="ctx-clock-date">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span id="ctx-clock-date-label">Дата: Вкл</span>
+    </div>
+    <div class="menu-item" id="ctx-clock-lang">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="ctx-clock-lang-label">Язык: Русский</span>
+    </div>
+    <div class="menu-divider"></div>
+    <div class="menu-item" id="ctx-clock-theme">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20v-2a8 8 0 0 1 0-16V2z"/></svg>
+      <span id="ctx-clock-theme-label">Тема: Тёмное стекло</span>
+    </div>
+    <div class="menu-item" id="ctx-clock-size">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+      <span id="ctx-clock-size-label">Размер: Обычный</span>
+    </div>
+    <div class="menu-divider"></div>
+    <div class="menu-item danger" id="ctx-clock-hide">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      <span>Скрыть виджет</span>
+    </div>
+  </div>
+
+  <!-- ================= ЦЕНТР УПРАВЛЕНИЯ WDC (RIGHT SHIFT — EMBER STYLE) ================= -->
+  <div id="wdc-cc-backdrop" class="wdc-cc-backdrop">
+    <div id="wdc-cc-window" class="wdc-cc-window">
+
+      <!-- Левый сайдбар -->
+      <aside class="wdc-cc-sidebar">
+        <div class="wdc-cc-brand-row">
+          <div class="wdc-cc-brand">
+            <span class="wdc-cc-brand-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="5" width="7" height="14" rx="3.5" transform="rotate(-24 7.5 12)" fill="#ffffff"/>
+                <rect x="13" y="5" width="7" height="14" rx="3.5" transform="rotate(-24 16.5 12)" fill="#ffffff" fill-opacity="0.72"/>
+              </svg>
+            </span>
+            <span>WDC</span>
+          </div>
+          <button id="cc-btn-close-side" class="wdc-cc-icon-btn" title="Закрыть (Right Shift / Esc)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="wdc-cc-search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="cc-search-input" class="wdc-cc-search-input" type="text" placeholder="Поиск настроек...">
+          <span class="wdc-cc-kbd" id="cc-sidebar-kbd">RShift</span>
+        </div>
+
+        <div class="wdc-cc-section-label">Навигация</div>
+        <nav class="wdc-cc-nav">
+          <button class="wdc-cc-nav-btn active" data-cc-page="overview">
+            <span class="wdc-cc-nav-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>Обзор</span>
+            </span>
+          </button>
+          <button class="wdc-cc-nav-btn" data-cc-page="taskbar">
+            <span class="wdc-cc-nav-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="15" width="20" height="6" rx="2"/><rect x="5" y="4" width="14" height="8" rx="2"/></svg>
+              <span>Панель задач</span>
+            </span>
+          </button>
+          <button class="wdc-cc-nav-btn" data-cc-page="clock">
+            <span class="wdc-cc-nav-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+              <span>Часы</span>
+            </span>
+          </button>
+          <button class="wdc-cc-nav-btn" data-cc-page="media">
+            <span class="wdc-cc-nav-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>Музыка и Остров</span>
+            </span>
+          </button>
+          <button class="wdc-cc-nav-btn" data-cc-page="system">
+            <span class="wdc-cc-nav-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>Папки и Система</span>
+            </span>
+          </button>
+        </nav>
+
+        <div class="wdc-cc-sidebar-divider"></div>
+
+        <!-- Быстрое переключение модулей (Ember "Plans" style) -->
+        <div class="wdc-cc-quick-modules">
+          <div class="wdc-cc-section-label">Модули</div>
+          <button class="wdc-cc-module-dot-row" id="cc-dot-taskbar" data-quick-toggle="taskbar">
+            <span class="wdc-cc-dot-left"><span class="wdc-cc-dot" style="background:#f59e0b;"></span><span>Таскбар</span></span>
+            <span class="wdc-cc-dot-status" id="cc-dot-taskbar-val">Вкл</span>
+          </button>
+          <button class="wdc-cc-module-dot-row" id="cc-dot-clock" data-quick-toggle="clock">
+            <span class="wdc-cc-dot-left"><span class="wdc-cc-dot" style="background:#10b981;"></span><span>Часы</span></span>
+            <span class="wdc-cc-dot-status" id="cc-dot-clock-val">Вкл</span>
+          </button>
+          <button class="wdc-cc-module-dot-row" id="cc-dot-island" data-quick-toggle="island">
+            <span class="wdc-cc-dot-left"><span class="wdc-cc-dot" style="background:#3b82f6;"></span><span>Dynamic Island</span></span>
+            <span class="wdc-cc-dot-status" id="cc-dot-island-val">Вкл</span>
+          </button>
+          <button class="wdc-cc-module-dot-row" id="cc-dot-media" data-quick-toggle="media">
+            <span class="wdc-cc-dot-left"><span class="wdc-cc-dot" style="background:#ec4899;"></span><span>Медиа-виджет</span></span>
+            <span class="wdc-cc-dot-status" id="cc-dot-media-val">Выкл</span>
+          </button>
+          <button class="wdc-cc-module-dot-row" id="cc-dot-grid" data-quick-toggle="grid">
+            <span class="wdc-cc-dot-left"><span class="wdc-cc-dot" style="background:#8b5cf6;"></span><span>Сетка папок</span></span>
+            <span class="wdc-cc-dot-status" id="cc-dot-grid-val">Вкл</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Правая основная область -->
+      <main class="wdc-cc-main">
+        <div class="wdc-cc-topbar">
+          <div class="wdc-cc-breadcrumb">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span id="cc-breadcrumb-text">Обзор</span>
+          </div>
+          <button id="cc-btn-close" class="wdc-cc-icon-btn" title="Закрыть (Esc)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="wdc-cc-scroll">
+
+          <!-- 1. ОБЗОР -->
+          <section class="wdc-cc-page active" id="cc-page-overview">
+            <div class="wdc-cc-hero-title">Центр управления <span>WDC</span></div>
+
+            <div class="wdc-cc-grid-2">
+              <div class="wdc-cc-card" data-search="панель задач таскбар taskbar">
+                <div class="wdc-cc-card-head">
+                  <span class="wdc-cc-card-kicker">Панель задач</span>
+                  <label class="wdc-cc-switch"><input type="checkbox" id="cc-ov-taskbar" checked><span class="wdc-cc-slider"></span></label>
+                </div>
+                <div class="wdc-cc-card-val" id="cc-ov-taskbar-status">Активен</div>
+                <div class="wdc-cc-card-sub">Плавающий док, трей и скрытие панели Windows</div>
+              </div>
+
+              <div class="wdc-cc-card" data-search="часы время дата clock">
+                <div class="wdc-cc-card-head">
+                  <span class="wdc-cc-card-kicker">Виджет часов</span>
+                  <label class="wdc-cc-switch"><input type="checkbox" id="cc-ov-clock" checked><span class="wdc-cc-slider"></span></label>
+                </div>
+                <div class="wdc-cc-card-val" id="cc-ov-clock-status">Активен</div>
+                <div class="wdc-cc-card-sub">Часы и дата на рабочем столе</div>
+              </div>
+
+              <div class="wdc-cc-card" data-search="остров dynamic island музыка текст песни">
+                <div class="wdc-cc-card-head">
+                  <span class="wdc-cc-card-kicker">Dynamic Island</span>
+                  <label class="wdc-cc-switch"><input type="checkbox" id="cc-ov-island" checked><span class="wdc-cc-slider"></span></label>
+                </div>
+                <div class="wdc-cc-card-val" id="cc-ov-island-status">Активен</div>
+                <div class="wdc-cc-card-sub">Управление музыкой, громкостью, таймером и текстом</div>
+              </div>
+
+              <div class="wdc-cc-card" data-search="медиа плеер виджет музыка spotify яндекс">
+                <div class="wdc-cc-card-head">
+                  <span class="wdc-cc-card-kicker">Медиа-виджет</span>
+                  <label class="wdc-cc-switch"><input type="checkbox" id="cc-ov-media"><span class="wdc-cc-slider"></span></label>
+                </div>
+                <div class="wdc-cc-card-val" id="cc-ov-media-status">Скрыт</div>
+                <div class="wdc-cc-card-sub">Отдельный плеер + живой текст песни в острове</div>
+              </div>
+            </div>
+
+            <div class="wdc-cc-card" data-search="шрифт тема акцент цвет стиль размер минималистичный средний большой бинд клавиша хоткей hotkey bind font combo mono rounded pixel size">
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Клавиша открытия панели</span>
+                  <span class="wdc-cc-row-desc">Открывается только на рабочем столе (не срабатывает в других программах)</span>
+                </div>
+                <div class="wdc-cc-hotkey-wrap">
+                  <button class="wdc-cc-hotkey-btn" id="cc-hotkey-btn" title="Нажмите, чтобы назначить другую клавишу">RShift</button>
+                  <button class="wdc-cc-btn" id="cc-hotkey-reset" title="Вернуть Right Shift" style="display:none;">Сброс</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Размер интерфейса</span>
+                  <span class="wdc-cc-row-desc">Минималистичный, средний (по умолчанию) или большой</span>
+                </div>
+                <div class="wdc-cc-seg" id="cc-ctrl-size">
+                  <button class="wdc-cc-seg-btn" data-val="minimal">Минималистичный</button>
+                  <button class="wdc-cc-seg-btn active" data-val="medium">Средний</button>
+                  <button class="wdc-cc-seg-btn" data-val="large">Большой</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Шрифт интерфейса</span>
+                  <span class="wdc-cc-row-desc" id="cc-font-desc">Inter (Стандартный)</span>
+                </div>
+                <div class="wdc-cc-seg" id="cc-ctrl-font">
+                  <button class="wdc-cc-seg-btn active" data-val="inter" title="Inter — стандартный системный шрифт WDC">Inter</button>
+                  <button class="wdc-cc-seg-btn" data-val="combo" title="Golos Text (UI) + Literata (Headings & Accents) + Montserrat ExtraBold (Branding)">Combo</button>
+                  <button class="wdc-cc-seg-btn" data-val="mono" title="JetBrains Mono — моноширинный технический стиль">Mono</button>
+                  <button class="wdc-cc-seg-btn" data-val="rounded" title="Nunito — мягкий округлый шрифт">Rounded</button>
+                  <button class="wdc-cc-seg-btn" data-val="pixel" title="Silkscreen — пиксельный ретро-стиль">Pixel</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Liquid Glass в Центре управления</span>
+                  <span class="wdc-cc-row-desc">Переключает стиль окна между матовым Ember и жидким стеклом iOS 26</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-style-liquidglass"><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Желейная физика (Jelly)</span>
+                  <span class="wdc-cc-row-desc">Пружинная деформация окна, виджетов и кнопок при взаимодействии</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-style-jelly" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Звуки переключения модулей</span>
+                  <span class="wdc-cc-row-desc">Мягкий тактильный звук при включении и выключении настроек</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-style-sounds" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Акцентный цвет</span>
+                  <span class="wdc-cc-row-desc">Применяется к острову, виджетам и панели задач</span>
+                </div>
+                <div class="wdc-cc-colors" id="cc-global-colors">
+                  <button class="wdc-cc-swatch" data-color="#007AFF" style="background:#007AFF"></button>
+                  <button class="wdc-cc-swatch" data-color="#AF52DE" style="background:#AF52DE"></button>
+                  <button class="wdc-cc-swatch" data-color="#FF2D55" style="background:#FF2D55"></button>
+                  <button class="wdc-cc-swatch" data-color="#34C759" style="background:#34C759"></button>
+                  <button class="wdc-cc-swatch" data-color="#FF9500" style="background:#FF9500"></button>
+                  <button class="wdc-cc-swatch" data-color="#00C7BE" style="background:#00C7BE"></button>
+                  <button class="wdc-cc-swatch" data-color="#FFFFFF" style="background:#FFFFFF"></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. ПАНЕЛЬ ЗАДАЧ -->
+          <section class="wdc-cc-page" id="cc-page-taskbar">
+            <div class="wdc-cc-hero-title">Панель задач <span>Taskbar</span></div>
+
+            <div class="wdc-cc-card" data-search="панель задач таскбар скрыть автоскрытие windows">
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Отображать панель задач WDC</span>
+                  <span class="wdc-cc-row-desc">Включение или отключение кастомного дока</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-visible" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Скрыть стандартную панель Windows</span>
+                  <span class="wdc-cc-row-desc">Удерживает родной Shell_TrayWnd скрытым</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-replace" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Автоматически скрывать панель</span>
+                  <span class="wdc-cc-row-desc">Показывается при наведении курсора к нижнему краю</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-autohide"><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Закрепить своё приложение</span>
+                  <span class="wdc-cc-row-desc">Выбор .exe или ярлыка .lnk для быстрого запуска с панели задач</span>
+                </div>
+                <button class="wdc-cc-btn primary" id="cc-tb-add-app">+ Добавить</button>
+              </div>
+            </div>
+
+            <div class="wdc-cc-card" data-search="выравнивание центр слева трей док отступ">
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Расположение приложений</span>
+                </div>
+                <div class="wdc-cc-seg" id="cc-tb-alignment">
+                  <button class="wdc-cc-seg-btn" data-val="left">Слева</button>
+                  <button class="wdc-cc-seg-btn" data-val="center">По центру</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Системный трей</span>
+                </div>
+                <div class="wdc-cc-seg" id="cc-tb-traypos">
+                  <button class="wdc-cc-seg-btn" data-val="right">Справа</button>
+                  <button class="wdc-cc-seg-btn" data-val="dock">В доке</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Отступ снизу</span>
+                </div>
+                <div class="wdc-cc-seg" id="cc-tb-margin">
+                  <button class="wdc-cc-seg-btn" data-val="0">0 px</button>
+                  <button class="wdc-cc-seg-btn" data-val="8">8 px</button>
+                  <button class="wdc-cc-seg-btn" data-val="14">14 px</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="wdc-cc-card" data-search="пуск поиск погода батарея громкость часы свернуть все">
+              <div class="wdc-cc-row"><span class="wdc-cc-row-title">Кнопка «Пуск»</span><label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-start" checked><span class="wdc-cc-slider"></span></label></div>
+              <div class="wdc-cc-row"><span class="wdc-cc-row-title">Поиск Windows</span><label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-search" checked><span class="wdc-cc-slider"></span></label></div>
+              <div class="wdc-cc-row"><span class="wdc-cc-row-title">Погода</span><label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-weather" checked><span class="wdc-cc-slider"></span></label></div>
+              <div class="wdc-cc-row"><span class="wdc-cc-row-title">Батарея</span><label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-battery" checked><span class="wdc-cc-slider"></span></label></div>
+              <div class="wdc-cc-row"><span class="wdc-cc-row-title">Громкость</span><label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-volume" checked><span class="wdc-cc-slider"></span></label></div>
+              <div class="wdc-cc-row"><span class="wdc-cc-row-title">Часы в трее</span><label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-clock" checked><span class="wdc-cc-slider"></span></label></div>
+              <div class="wdc-cc-row"><span class="wdc-cc-row-title">Кнопка «Свернуть все окна»</span><label class="wdc-cc-switch"><input type="checkbox" id="cc-tb-desktop" checked><span class="wdc-cc-slider"></span></label></div>
+            </div>
+          </section>
+
+          <!-- 3. ЧАСЫ -->
+          <section class="wdc-cc-page" id="cc-page-clock">
+            <div class="wdc-cc-hero-title">Виджет часов <span>Clock</span></div>
+
+            <div class="wdc-cc-card" data-search="часы формат секунды дата язык тема размер">
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Показывать виджет часов</span>
+                  <span class="wdc-cc-row-desc">Также доступно по Ctrl+Alt+C</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-clk-visible" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <span class="wdc-cc-row-title">Формат времени</span>
+                <div class="wdc-cc-seg" id="cc-clk-format">
+                  <button class="wdc-cc-seg-btn" data-val="24">24 часа</button>
+                  <button class="wdc-cc-seg-btn" data-val="12">12 часов</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <span class="wdc-cc-row-title">Показывать секунды</span>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-clk-seconds" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <span class="wdc-cc-row-title">Показывать дату</span>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-clk-date" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <span class="wdc-cc-row-title">Язык даты</span>
+                <div class="wdc-cc-seg" id="cc-clk-lang">
+                  <button class="wdc-cc-seg-btn" data-val="ru">Русский</button>
+                  <button class="wdc-cc-seg-btn" data-val="en">English</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <span class="wdc-cc-row-title">Стиль оформления</span>
+                <div class="wdc-cc-seg" id="cc-clk-theme">
+                  <button class="wdc-cc-seg-btn" data-val="glass-dark">Тёмное</button>
+                  <button class="wdc-cc-seg-btn" data-val="light">Светлое</button>
+                  <button class="wdc-cc-seg-btn" data-val="accent">Акцент</button>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <span class="wdc-cc-row-title">Размер виджета</span>
+                <div class="wdc-cc-seg" id="cc-clk-size">
+                  <button class="wdc-cc-seg-btn" data-val="compact">Компакт</button>
+                  <button class="wdc-cc-seg-btn" data-val="standard">Обычный</button>
+                  <button class="wdc-cc-seg-btn" data-val="large">Крупный</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. МУЗЫКА И DYNAMIC ISLAND -->
+          <section class="wdc-cc-page" id="cc-page-media">
+            <div class="wdc-cc-hero-title">Музыка и Остров <span>Island</span></div>
+
+            <div class="wdc-cc-card" data-search="dynamic island музыка плеер текст песни spotify яндекс">
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Показывать Dynamic Island</span>
+                  <span class="wdc-cc-row-desc">Также доступно по Ctrl+Alt+I</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-isl-visible" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Отдельный медиа-виджет на рабочем столе</span>
+                  <span class="wdc-cc-row-desc">При включении Dynamic Island переходит в режим живого текста песни (Spotify / Яндекс Музыка)</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-isl-mediawidget"><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Позиция Dynamic Island</span>
+                  <span class="wdc-cc-row-desc">Вернуть капсулу точно по центру сверху экрана</span>
+                </div>
+                <button class="wdc-cc-btn" id="cc-isl-reset-pos">По центру</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. ПАПКИ И СИСТЕМА -->
+          <section class="wdc-cc-page" id="cc-page-system">
+            <div class="wdc-cc-hero-title">Папки и Система <span>System</span></div>
+
+            <div class="wdc-cc-card" data-search="папки проводник explorer windows сетка выровнять создать автозапуск прозрачность зима зимняя снег снежинки шапка новый год winter snow">
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Зимняя тема Проводника</span>
+                  <span class="wdc-cc-row-desc">Падающие PNG-снежинки в Проводнике и новогодняя шапочка в левом верхнем углу</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-sys-winter-theme"><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Прозрачность папок Windows (Проводник)</span>
+                  <span class="wdc-cc-row-desc">От 0% до 20% — лёгкая равномерная прозрачность всего окна Проводника</span>
+                </div>
+                <div class="wdc-cc-range-wrap">
+                  <input type="range" id="cc-sys-explorer-transparency" class="wdc-cc-range" min="0" max="20" step="1" value="0">
+                  <span id="cc-sys-explorer-transparency-val" class="wdc-cc-range-val">0%</span>
+                </div>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Привязка папок к сетке</span>
+                  <span class="wdc-cc-row-desc">Автоматически выравнивает папки при перетаскивании</span>
+                </div>
+                <label class="wdc-cc-switch"><input type="checkbox" id="cc-sys-snapgrid" checked><span class="wdc-cc-slider"></span></label>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Выровнять все папки</span>
+                  <span class="wdc-cc-row-desc">Аккуратно расставляет все кастомные папки по сетке</span>
+                </div>
+                <button class="wdc-cc-btn" id="cc-sys-align-folders">Выровнять</button>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Новая папка на рабочем столе</span>
+                </div>
+                <button class="wdc-cc-btn primary" id="cc-sys-create-folder">Создать папку</button>
+              </div>
+              <div class="wdc-cc-row">
+                <div class="wdc-cc-row-info">
+                  <span class="wdc-cc-row-title">Мгновенный автозапуск (Task Scheduler)</span>
+                  <span class="wdc-cc-row-desc">Перерегистрировать быстрый запуск при входе в Windows</span>
+                </div>
+                <button class="wdc-cc-btn" id="cc-sys-autostart">Обновить автозапуск</button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Подключаем библиотеку anime.js и движок желейной физики -->
+  <script src="js/anime.min.js"></script>
+  <script src="js/jelly-physics.js"></script>
+  <!-- Модуль Dynamic Island -->
+  <script src="js/island.js"></script>
+  <!-- Модуль виджета часов -->
+  <script src="js/clock.js"></script>
+  <!-- Основная логика интерфейса папок -->
+  <script src="js/app.js"></script>
+  <!-- Центр управления WDC (Right Shift) -->
+  <script src="js/control-center.js"></script>
+  <!-- Интерактивный блик iOS 26 Liquid Glass -->
+  <script src="js/liquid-glass.js"></script>
+</body>
+</html>

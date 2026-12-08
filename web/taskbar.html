@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WDC Taskbar</title>
+  <link rel="preload" href="assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/taskbar.css">
+  <link rel="stylesheet" href="css/liquid-glass.css">
+</head>
+<body data-theme="dark">
+  <!-- SVG оптический фильтр преломления iOS 26 Liquid Glass (Chromium WebView2) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="wdc-liquid-glass" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="7" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="2.5" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Триггерная полоса у самого нижнего края экрана для авто-выезда панели задач -->
+  <div id="taskbar-trigger-zone" class="taskbar-trigger-zone"></div>
+
+  <!-- 1. Основной док приложений (App Dock) -->
+  <div id="taskbar-container" class="taskbar-container">
+
+    <!-- Кнопка «Пуск» -->
+    <div id="taskbar-start-btn" class="taskbar-item start-btn" title="Пуск (Win)">
+      <div class="start-icon-wrap">
+        <svg class="win-logo" width="22" height="22" viewBox="0 0 88 88" fill="none">
+          <path d="M0 12.48L35.68 7.6V41.68H0V12.48Z" fill="#00A4EF"/>
+          <path d="M41.44 6.88L88 0V41.68H41.44V6.88Z" fill="#00A4EF"/>
+          <path d="M0 46.32H35.68V80.4L0 75.52V46.32Z" fill="#00A4EF"/>
+          <path d="M41.44 46.32H88V88L41.44 81.12V46.32Z" fill="#00A4EF"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Кнопка «Поиск» (Windows Search Win+S) -->
+    <div id="taskbar-search-btn" class="taskbar-item search-btn" title="Поиск Windows (Win+S)">
+      <div class="search-icon-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+    </div>
+
+    <div id="divider-start-apps" class="taskbar-divider"></div>
+
+    <!-- Секция приложений (Закреплённые + Запущенные) -->
+    <div id="taskbar-apps-container" class="taskbar-apps-group">
+      <!-- Закрепленные программы -->
+      <div id="pinned-apps-list" class="apps-subgroup"></div>
+      
+      <!-- Динамический разделитель (виден, если есть запущенные незакрепленные окна) -->
+      <div id="apps-dynamic-divider" class="taskbar-divider-mini" style="display: none;"></div>
+
+      <!-- Запущенные сторонние окна -->
+      <div id="running-apps-list" class="apps-subgroup"></div>
+
+      <!-- Кнопка добавления и закрепления своего приложения -->
+      <div id="taskbar-add-app-btn" class="taskbar-item add-app-btn" title="Добавить и закрепить приложение">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 2. Отдельный остров системных функций (System Tray Island справа) -->
+  <div id="taskbar-tray-container" class="taskbar-tray-container">
+
+    <!-- Кнопка «Скрытые значки трея» (^) -->
+    <div id="tray-overflow-btn" class="tray-item tray-overflow-item" title="Скрытые значки">
+      <svg class="tray-icon tray-chevron-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </div>
+
+    <!-- Виджет погоды -->
+    <div id="tray-weather" class="tray-item weather-item" title="Загрузка погоды...">
+      <svg id="weather-icon-svg" class="tray-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="2">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <span id="weather-text" class="tray-text">--°</span>
+    </div>
+
+    <!-- Индикатор батареи (если доступен) -->
+    <div id="tray-battery" class="tray-item battery-item" title="Батарея: 100%">
+      <div class="battery-icon-wrap">
+        <svg class="tray-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect>
+          <line x1="20" y1="11" x2="20" y2="13"></line>
+          <rect id="battery-level-bar" x="4" y="9" width="12" height="6" rx="1" fill="#30D158"></rect>
+        </svg>
+      </div>
+      <span id="battery-text" class="tray-text">100%</span>
+    </div>
+
+    <!-- Сеть и Интернет (иконка компьютера) -->
+    <div id="tray-network" class="tray-item network-item" title="Сеть и Интернет (ЛКМ — настройки, ПКМ — адаптеры)">
+      <svg id="network-icon-svg" class="tray-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="15" height="11" rx="2"></rect>
+        <line x1="6" y1="18" x2="13" y2="18"></line>
+        <line x1="9.5" y1="14" x2="9.5" y2="18"></line>
+        <path d="M19.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-1.5"></path>
+        <rect x="18" y="4" width="3" height="3" rx="0.6"></rect>
+      </svg>
+    </div>
+
+    <!-- Регулятор громкости -->
+    <div id="tray-volume" class="tray-item volume-item" title="Громкость системы">
+      <svg id="volume-icon-svg" class="tray-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+      <span id="volume-text" class="tray-text">47%</span>
+    </div>
+
+    <!-- Часы и дата -->
+    <div id="tray-clock" class="tray-item clock-item" title="Дата и время">
+      <span id="clock-time" class="clock-time">00:00</span>
+      <span id="clock-date" class="clock-date">--</span>
+    </div>
+
+    <!-- Кнопка «Параметры панели задач» -->
+    <div id="tray-settings-btn" class="tray-item settings-item" title="Параметры панели задач">
+      <svg class="tray-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </div>
+
+    <!-- Кнопка «Показать рабочий стол» (справа) -->
+    <div id="btn-show-desktop" class="tray-show-desktop" title="Свернуть все окна (Win+D)">
+      <span class="show-desktop-bar"></span>
+    </div>
+
+  </div>
+
+  <!-- Плавающий тултип над иконками -->
+  <div id="taskbar-tooltip" class="glass-tooltip" style="display: none;"></div>
+
+  <!-- Стеклянное окно скрытых значков трея (Liquid Glass) -->
+  <div id="tray-overflow-popup" class="tray-overflow-popup" style="display: none;">
+    <div id="tray-overflow-grid" class="tray-overflow-grid"></div>
+  </div>
+
+  <!-- Стеклянный календарь с числами и датами (Liquid Glass) -->
+  <div id="tray-calendar-popup" class="tray-calendar-popup" style="display: none;">
+    <div class="cal-header">
+      <div class="cal-live-time" id="cal-live-time">00:00:00</div>
+      <div class="cal-live-date" id="cal-live-date">--</div>
+    </div>
+    <div class="cal-divider"></div>
+    <div class="cal-nav-row">
+      <div class="cal-month-label" id="cal-month-label">Декабрь 2026</div>
+      <div class="cal-nav-btns">
+        <button id="cal-btn-today" class="cal-today-btn" title="Перейти к сегодняшней дате">Сегодня</button>
+        <button id="cal-btn-prev" class="cal-nav-btn" title="Предыдущий месяц">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button id="cal-btn-next" class="cal-nav-btn" title="Следующий месяц">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+    <div class="cal-weekdays">
+      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span class="is-weekend">Сб</span><span class="is-weekend">Вс</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-footer" id="cal-footer">Сегодня</div>
+  </div>
+
+  <!-- Стеклянное контекстное меню панели задач -->
+  <div id="taskbar-context-menu" class="glass-context-menu" style="display: none;">
+    <div class="menu-header" id="ctx-menu-title">Приложение</div>
+    
+    <div class="menu-item" id="ctx-action-open">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      <span>Открыть / Активировать</span>
+    </div>
+
+    <div class="menu-item" id="ctx-action-minimize">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>Свернуть окно</span>
+    </div>
+
+    <div class="menu-item danger" id="ctx-action-close">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      <span>Закрыть окно</span>
+    </div>
+
+    <div class="menu-divider" id="ctx-div-app"></div>
+
+    <div class="menu-item" id="ctx-action-native-tray" style="display: none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+      <span>Меню программы (трей Windows)</span>
+    </div>
+
+    <div class="menu-item" id="ctx-action-pin">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      <span id="ctx-pin-label">Закрепить на панели</span>
+    </div>
+
+    <div class="menu-item" id="ctx-action-admin">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <span>Запуск от имени администратора</span>
+    </div>
+
+    <div class="menu-item" id="ctx-action-explorer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      <span>Показать в проводнике</span>
+    </div>
+
+    <div class="menu-divider"></div>
+
+    <div class="menu-item highlight" id="ctx-action-add-app">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>Добавить приложение...</span>
+    </div>
+
+    <div class="menu-item highlight" id="ctx-action-create-folder">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+      <span>Создать папку</span>
+    </div>
+
+    <div class="menu-item" id="ctx-action-taskmgr">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      <span>Диспетчер задач</span>
+    </div>
+
+    <div class="menu-item" id="ctx-action-toggle-win">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+      <span id="ctx-win-tb-label">Скрыть панель задач Windows</span>
+    </div>
+
+    <div class="menu-item highlight" id="ctx-action-taskbar-settings">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>Параметры панели задач...</span>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Параметры панели задач WDC (в правом углу) -->
+  <div id="taskbar-settings-modal" class="glass-modal" style="display: none;">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3>Параметры панели задач</h3>
+      </div>
+      <button id="modal-close-btn" class="modal-close-btn" title="Закрыть">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Секция: Расположение приложений -->
+      <div class="settings-section">
+        <div class="section-title">Расположение приложений</div>
+        <div class="segmented-control" id="ctrl-alignment">
+          <button class="seg-btn" data-value="left">Слева</button>
+          <button class="seg-btn" data-value="center">По центру</button>
+        </div>
+      </div>
+
+      <!-- Секция: Остров функций (Трей) -->
+      <div class="settings-section">
+        <div class="section-title">Системный трей</div>
+        <div class="segmented-control" id="ctrl-tray-pos">
+          <button class="seg-btn" data-value="right">Справа</button>
+          <button class="seg-btn" data-value="dock">В доке</button>
+        </div>
+      </div>
+
+      <!-- Секция: Отступ от нижнего края экрана -->
+      <div class="settings-section">
+        <div class="section-title">Отступ снизу</div>
+        <div class="segmented-control" id="ctrl-margin">
+          <button class="seg-btn" data-value="0">0 px</button>
+          <button class="seg-btn" data-value="8">8 px</button>
+          <button class="seg-btn" data-value="14">14 px</button>
+        </div>
+      </div>
+
+      <!-- Секция: Поведение -->
+      <div class="settings-section">
+        <div class="section-title">Поведение</div>
+        <label class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Автоматически скрывать</span>
+          </div>
+          <input type="checkbox" id="toggle-autohide" class="toggle-checkbox">
+          <span class="toggle-switch"></span>
+        </label>
+
+        <label class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Скрыть панель задач Windows</span>
+          </div>
+          <input type="checkbox" id="toggle-replace-win" class="toggle-checkbox">
+          <span class="toggle-switch"></span>
+        </label>
+      </div>
+
+      <!-- Секция: Элементы панели -->
+      <div class="settings-section">
+        <div class="section-title">Отображение элементов</div>
+        <div class="toggles-grid">
+          <label class="mini-toggle-row">
+            <span>Кнопка «Пуск»</span>
+            <input type="checkbox" id="toggle-show-start" class="toggle-checkbox">
+            <span class="toggle-switch-mini"></span>
+          </label>
+          <label class="mini-toggle-row">
+            <span>Поиск Windows</span>
+            <input type="checkbox" id="toggle-show-search" class="toggle-checkbox">
+            <span class="toggle-switch-mini"></span>
+          </label>
+          <label class="mini-toggle-row">
+            <span>Погода</span>
+            <input type="checkbox" id="toggle-show-weather" class="toggle-checkbox">
+            <span class="toggle-switch-mini"></span>
+          </label>
+          <label class="mini-toggle-row">
+            <span>Батарея</span>
+            <input type="checkbox" id="toggle-show-battery" class="toggle-checkbox">
+            <span class="toggle-switch-mini"></span>
+          </label>
+          <label class="mini-toggle-row">
+            <span>Громкость</span>
+            <input type="checkbox" id="toggle-show-volume" class="toggle-checkbox">
+            <span class="toggle-switch-mini"></span>
+          </label>
+          <label class="mini-toggle-row">
+            <span>Часы и дата</span>
+            <input type="checkbox" id="toggle-show-clock" class="toggle-checkbox">
+            <span class="toggle-switch-mini"></span>
+          </label>
+          <label class="mini-toggle-row">
+            <span>Рабочий стол</span>
+            <input type="checkbox" id="toggle-show-desktop" class="toggle-checkbox">
+            <span class="toggle-switch-mini"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Секция: Акцентный цвет -->
+      <div class="settings-section">
+        <div class="section-title">Цветовой акцент</div>
+        <div class="color-palette" id="color-palette">
+          <div class="color-circle" data-color="#007aff" style="background: #007aff;" title="Синий"></div>
+          <div class="color-circle" data-color="#5856d6" style="background: #5856d6;" title="Индиго"></div>
+          <div class="color-circle" data-color="#af52de" style="background: #af52de;" title="Фиолетовый"></div>
+          <div class="color-circle" data-color="#ff2d55" style="background: #ff2d55;" title="Розовый"></div>
+          <div class="color-circle" data-color="#ff9500" style="background: #ff9500;" title="Оранжевый"></div>
+          <div class="color-circle" data-color="#34c759" style="background: #34c759;" title="Зеленый"></div>
+          <div class="color-circle" data-color="#00c7be" style="background: #00c7be;" title="Бирюзовый"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/anime.min.js"></script>
+  <script src="js/jelly-physics.js"></script>
+  <script src="js/taskbar.js"></script>
+  <script src="js/liquid-glass.js"></script>
+</body>
+</html>

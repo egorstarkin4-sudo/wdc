@@ -1,0 +1,35 @@
+#include <windows.h>
+#include "resource.h"
+
+// Главная иконка приложения
+IDI_APP_ICON ICON "app.ico"
+
+// Версионная информация
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041904b0" // Русский язык
+        BEGIN
+            VALUE "CompanyName",      "Sade"
+            VALUE "FileDescription",  "Windows Desktop Customizer (WDC)"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "WDC"
+            VALUE "LegalCopyright",   "© 2026 Sade. All rights reserved."
+            VALUE "OriginalFilename", "WDC.exe"
+            VALUE "ProductName",      "Windows Desktop Customizer"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x419, 1200
+    END
+END

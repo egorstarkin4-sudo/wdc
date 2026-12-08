@@ -1,0 +1,1111 @@
+/* ==========================================================================
+   WDC (Windows Desktop Customizer) - Taskbar Stylesheet
+   Author: Sade
+   Ultra-smooth Glassmorphism Islands (App Dock + Independent System Tray)
+   Intelli-Hide, Bottom-Right Settings Modal, Widget Toggles
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/Inter-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --accent-color: #007AFF;
+  --accent-glow: rgba(0, 122, 255, 0.45);
+  --bottom-margin: 8px;
+  --glass-bg: rgba(20, 24, 38, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --item-hover-bg: rgba(255, 255, 255, 0.12);
+  --item-active-bg: rgba(255, 255, 255, 0.18);
+  --text-main: #FFFFFF;
+  --text-dim: rgba(255, 255, 255, 0.72);
+  --text-muted: rgba(255, 255, 255, 0.48);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent !important;
+  background-color: transparent !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-main);
+  pointer-events: none !important; /* Фоновая прозрачная область не перехватывает клики мыши */
+}
+
+/* ==========================================================================
+   Триггерная зона автоскрытия у края экрана (Управляется нативно через C++)
+   ========================================================================== */
+.taskbar-trigger-zone {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   1. Основной стеклянный док приложений (App Dock)
+   ========================================================================== */
+.taskbar-container {
+  position: fixed;
+  bottom: var(--bottom-margin, 8px);
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  padding: 0 8px;
+  gap: 4px;
+  pointer-events: auto; /* Сам док принимает клики мыши */
+
+  background: var(--glass-bg);
+  backdrop-filter: blur(35px) saturate(190%);
+  -webkit-backdrop-filter: blur(35px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  border-radius: 29px;
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  z-index: 1000;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              left 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              bottom 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+.taskbar-container:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Выравнивание приложений слева (Win 10 style) */
+.taskbar-container.align-left {
+  left: 14px;
+  right: auto;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Плавное автоскрытие дока приложений */
+.taskbar-container.autohide-hidden {
+  transform: translateY(120%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.taskbar-container.align-left.autohide-hidden {
+  transform: translateY(120%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   2. Отдельный остров системных функций (System Tray Island справа)
+   ========================================================================== */
+.taskbar-tray-container {
+  position: fixed;
+  bottom: var(--bottom-margin, 8px);
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  padding: 0 8px;
+  gap: 3px;
+  pointer-events: auto;
+
+  background: var(--glass-bg);
+  backdrop-filter: blur(35px) saturate(190%);
+  -webkit-backdrop-filter: blur(35px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  border-radius: 29px;
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  z-index: 1000;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              bottom 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+.taskbar-tray-container:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Плавное автоскрытие острова функций */
+.taskbar-tray-container.autohide-hidden {
+  transform: translateY(120%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Режим объединения: остров функций стыкуется прямо к доку */
+.taskbar-tray-container.in-dock {
+  right: auto;
+  left: calc(50% + 10px);
+}
+
+.taskbar-container.align-left ~ .taskbar-tray-container.in-dock {
+  left: auto;
+  right: 14px;
+}
+
+/* Вертикальные разделители */
+.taskbar-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 4px;
+  border-radius: 1px;
+}
+
+.taskbar-divider-mini {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 2px;
+}
+
+/* ==========================================================================
+   Кнопка «Пуск»
+   ========================================================================== */
+.start-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.start-btn:hover {
+  background: var(--item-hover-bg);
+  transform: scale(1.08);
+}
+
+.start-btn:active {
+  transform: scale(0.92);
+  background: var(--item-active-bg);
+}
+
+.start-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.start-btn:hover .start-icon-wrap {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* ==========================================================================
+   Кнопка «Поиск»
+   ========================================================================== */
+.search-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-dim);
+  transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.search-btn:hover {
+  background: var(--item-hover-bg);
+  color: var(--text-main);
+  transform: scale(1.08);
+}
+
+.search-btn:active {
+  transform: scale(0.92);
+  background: var(--item-active-bg);
+}
+
+.search-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease;
+}
+
+.search-btn:hover .search-icon-wrap {
+  transform: scale(1.1);
+}
+
+/* Кнопка «+» для добавления и закрепления своего приложения */
+.add-app-btn {
+  width: 36px;
+  height: 36px;
+  margin-left: 2px;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.52);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.add-app-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.36);
+  background: var(--item-hover-bg);
+  transform: translateY(-1px) scale(1.08);
+}
+
+.add-app-btn:active {
+  transform: scale(0.92);
+}
+
+/* ==========================================================================
+   Секция приложений
+   ========================================================================== */
+.taskbar-apps-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.apps-subgroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.taskbar-item {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.taskbar-item:hover {
+  background: var(--item-hover-bg);
+  transform: translateY(-2px) scale(1.08);
+}
+
+.taskbar-item:active {
+  transform: translateY(0) scale(0.92);
+  background: var(--item-active-bg);
+}
+
+.taskbar-item.dragging {
+  opacity: 0.96;
+  z-index: 30;
+  cursor: grabbing !important;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: none !important;
+  pointer-events: auto;
+}
+
+.app-icon-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 8px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.taskbar-item:hover .app-icon-img {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+/* Индикаторы состояния приложения */
+.app-indicator {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: background-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.app-indicator.running {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
+}
+
+.app-indicator.active {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.taskbar-item.minimized .app-icon-img {
+  opacity: 0.82;
+}
+
+/* ==========================================================================
+   Элементы трея
+   ========================================================================== */
+.tray-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  height: 38px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--text-dim);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.2s ease,
+              transform 0.15s ease;
+}
+
+.tray-item:hover {
+  background: var(--item-hover-bg);
+  color: var(--text-main);
+  transform: translateY(-1px);
+}
+
+.tray-item:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.tray-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-item:hover .tray-icon {
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+}
+
+.tray-text {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+/* Виджет часов */
+.clock-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  line-height: 1.15;
+  padding: 0 10px;
+}
+
+.clock-time {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.clock-date {
+  font-size: 9.5px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+/* Кнопка «Показать рабочий стол» */
+.tray-show-desktop {
+  width: 12px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.tray-show-desktop:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.show-desktop-bar {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.tray-show-desktop:hover .show-desktop-bar {
+  background: var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ==========================================================================
+   Плавающий тултип (Tooltip)
+   ========================================================================== */
+.glass-tooltip {
+  position: fixed;
+  padding: 6px 12px;
+  background: rgba(20, 24, 38, 0.92);
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #FFFFFF;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 3000;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+
+/* ==========================================================================
+   Стеклянное контекстное меню (Context Menu)
+   ========================================================================== */
+.glass-context-menu {
+  position: fixed;
+  min-width: 240px;
+  padding: 6px;
+  background: rgba(20, 24, 38, 0.94);
+  backdrop-filter: blur(35px) saturate(190%);
+  -webkit-backdrop-filter: blur(35px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  z-index: 2500;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: auto;
+}
+
+.menu-header {
+  padding: 6px 10px 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 2px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.menu-item.highlight {
+  color: var(--accent-color);
+}
+
+.menu-item.danger:hover {
+  background: rgba(255, 69, 58, 0.22);
+  color: #FF453A;
+}
+
+.menu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 4px 0;
+}
+
+/* ==========================================================================
+   Модальное окно: Параметры панели задач WDC (в правом нижнем углу)
+   ========================================================================== */
+.glass-modal {
+  position: fixed;
+  bottom: calc(var(--bottom-margin, 8px) + 68px);
+  right: 14px;
+  width: 480px;
+  max-height: 335px;
+  background: rgba(18, 22, 34, 0.95);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  z-index: 2200;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: auto;
+  animation: modalInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalInRight {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-title-icon {
+  color: var(--accent-color);
+}
+
+.modal-header h3 {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: 0.2px;
+}
+
+.modal-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: var(--text-dim);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--text-main);
+}
+
+.modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-body::-webkit-scrollbar {
+  width: 5px;
+}
+.modal-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* Сегментированный переключатель */
+.segmented-control {
+  display: flex;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 3px;
+}
+
+.seg-btn {
+  flex: 1;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.seg-btn:hover {
+  color: var(--text-main);
+}
+
+.seg-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--text-main);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Свитчи (iOS-Style Toggle Switches) */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  cursor: pointer;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 360px;
+}
+
+.toggle-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.toggle-desc {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.toggle-checkbox {
+  display: none;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 11px;
+  transition: background-color 0.25s ease;
+  flex-shrink: 0;
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toggle-checkbox:checked + .toggle-switch {
+  background: var(--accent-color);
+}
+
+.toggle-checkbox:checked + .toggle-switch::after {
+  transform: translateX(18px);
+}
+
+/* Компактная сетка свитчей для виджетов */
+.toggles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mini-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.toggle-switch-mini {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.toggle-switch-mini::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.toggle-checkbox:checked + .toggle-switch-mini {
+  background: var(--accent-color);
+}
+
+.toggle-checkbox:checked + .toggle-switch-mini::after {
+  transform: translateX(16px);
+}
+
+/* Палитра акцентных цветов */
+.color-palette {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.color-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  position: relative;
+}
+
+.color-circle:hover {
+  transform: scale(1.15);
+}
+
+.color-circle.active {
+  transform: scale(1.18);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.color-circle.active::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* =========================================================================
+   Стеклянное окно скрытых значков трея (Liquid Glass Tray Overflow)
+   ========================================================================= */
+.tray-chevron-svg {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tray-overflow-item.active .tray-chevron-svg {
+  transform: rotate(180deg);
+}
+
+.tray-overflow-popup {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--bottom-margin, 8px) + 68px);
+  z-index: 10050;
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(20, 24, 38, 0.42) 100%);
+  backdrop-filter: url(#wdc-liquid-glass) blur(22px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: url(#wdc-liquid-glass) blur(22px) saturate(210%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px rgba(0, 0, 0, 0.48);
+  max-width: 280px;
+  max-height: 280px;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.tray-overflow-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 44px);
+  gap: 6px;
+}
+
+.tray-overflow-app {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+/* =========================================================================
+   Стеклянный календарь (Liquid Glass Calendar Popup)
+   ========================================================================= */
+.tray-calendar-popup {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--bottom-margin, 8px) + 68px);
+  z-index: 10055;
+  width: 316px;
+  padding: 16px 16px 14px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 42%, rgba(16, 20, 32, 0.56) 100%);
+  backdrop-filter: url(#wdc-liquid-glass) blur(26px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter: url(#wdc-liquid-glass) blur(26px) saturate(200%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cal-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px 10px;
+}
+
+.cal-live-time {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.cal-live-date {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.76);
+  text-transform: capitalize;
+}
+
+.cal-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 2px 0 12px;
+}
+
+.cal-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+
+.cal-month-label {
+  font-size: 14px;
+  font-weight: 650;
+  color: #ffffff;
+  text-transform: capitalize;
+}
+
+.cal-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cal-today-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+}
+
+.cal-today-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.cal-nav-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.14s ease;
+}
+
+.cal-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.cal-nav-btn:active,
+.cal-today-btn:active {
+  transform: scale(0.92);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.cal-weekdays .is-weekend {
+  color: rgba(255, 140, 140, 0.85);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-day {
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+.cal-day:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.cal-day.is-other-month {
+  color: rgba(255, 255, 255, 0.30);
+}
+
+.cal-day.is-weekend:not(.is-other-month):not(.is-today) {
+  color: #ff9c9c;
+}
+
+.cal-day.is-selected:not(.is-today) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+}
+
+.cal-day.is-today {
+  background: var(--accent-color, #007AFF);
+  color: var(--accent-on-color, #ffffff);
+  font-weight: 700;
+  box-shadow: 0 4px 14px var(--accent-glow, rgba(0, 122, 255, 0.50));
+  text-shadow: none;
+}
+
+.cal-footer {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.tray-overflow-app:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.26);
+  transform: translateY(-1px);
+}
+
+.tray-overflow-app:active {
+  transform: scale(0.92);
+}
+
+.tray-overflow-app img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.tray-overflow-empty {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  white-space: nowrap;
+}

@@ -1,0 +1,176 @@
+/* ==============================================================================
+   WDC — iOS 26 Liquid Glass Material System
+   Optical refraction (Chromium SVG feDisplacementMap), curved specular rim
+   lighting, dual-layer glass sheen, and cursor-tracked liquid highlights.
+   ============================================================================== */
+
+:root {
+  --lg-tint: rgba(16, 20, 32, 0.44);
+  --lg-tint-deep: rgba(14, 18, 30, 0.56);
+  --lg-tint-menu: rgba(14, 18, 30, 0.72);
+  --lg-border: rgba(255, 255, 255, 0.34);
+  --lg-rim-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.58),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 1px rgba(255, 255, 255, 0.20),
+    inset -1px 0 1px rgba(170, 215, 255, 0.18),
+    0 18px 44px rgba(0, 0, 0, 0.38),
+    0 2px 8px rgba(0, 0, 0, 0.22);
+  --lg-rim-shadow-hover:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 1px 0 1px rgba(255, 255, 255, 0.36),
+    inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.28),
+    inset -1px 0 1.5px rgba(170, 215, 255, 0.26),
+    0 22px 54px rgba(0, 0, 0, 0.46),
+    0 4px 12px rgba(0, 0, 0, 0.26);
+  --lg-sheen: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0.00) 54%,
+    rgba(255, 255, 255, 0.06) 82%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  --lg-backdrop: blur(24px) saturate(210%) brightness(1.06);
+}
+
+@supports (backdrop-filter: url(#wdc-liquid-glass)) {
+  :root {
+    --lg-backdrop: url(#wdc-liquid-glass) blur(16px) saturate(210%) brightness(1.06);
+  }
+}
+
+/* ==============================================================================
+   1. Dynamic Island & Standalone Media Widget
+   ============================================================================== */
+.island-surface,
+.island-container.state-collapsed .island-surface,
+.island-container.state-expanded .island-surface,
+.media-widget-surface {
+  background:
+    radial-gradient(
+      260px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0) 68%
+    ),
+    var(--lg-sheen),
+    color-mix(in srgb, var(--island-accent, #007AFF) 14%, var(--lg-tint)) !important;
+  backdrop-filter: var(--lg-backdrop) !important;
+  -webkit-backdrop-filter: var(--lg-backdrop) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-rim-shadow) !important;
+}
+
+.island-surface:hover,
+.media-widget-surface:hover {
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  box-shadow: var(--lg-rim-shadow-hover) !important;
+}
+
+/* ==============================================================================
+   2. Clock Widget
+   ============================================================================== */
+.wdc-clock-widget {
+  background:
+    radial-gradient(
+      280px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0) 68%
+    ),
+    var(--lg-sheen),
+    var(--lg-tint) !important;
+  backdrop-filter: var(--lg-backdrop) !important;
+  -webkit-backdrop-filter: var(--lg-backdrop) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-rim-shadow) !important;
+}
+
+.wdc-clock-widget:hover {
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  box-shadow: var(--lg-rim-shadow-hover) !important;
+}
+
+/* ==============================================================================
+   3. Desktop Folder Tiles & Expanded Folder Modal
+   ============================================================================== */
+.folder-tile-glass {
+  background:
+    radial-gradient(
+      140px circle at var(--lg-mx, 50%) var(--lg-my, 15%),
+      rgba(255, 255, 255, 0.28),
+      rgba(255, 255, 255, 0) 70%
+    ),
+    var(--lg-sheen),
+    rgba(22, 26, 40, 0.36) !important;
+  backdrop-filter: var(--lg-backdrop) !important;
+  -webkit-backdrop-filter: var(--lg-backdrop) !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.60),
+    inset 0 -1.5px 1px rgba(255, 255, 255, 0.22),
+    0 12px 28px rgba(0, 0, 0, 0.32) !important;
+}
+
+.expanded-folder-view,
+.modal-dialog {
+  background:
+    radial-gradient(
+      360px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.18),
+      rgba(255, 255, 255, 0) 70%
+    ),
+    var(--lg-sheen),
+    var(--lg-tint-deep) !important;
+  backdrop-filter: var(--lg-backdrop) !important;
+  -webkit-backdrop-filter: var(--lg-backdrop) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-rim-shadow) !important;
+}
+
+/* ==============================================================================
+   4. Taskbar Dock, System Tray Island, Menus & Settings Modal
+   ============================================================================== */
+.taskbar-container,
+.taskbar-tray-container {
+  background:
+    radial-gradient(
+      240px circle at var(--lg-mx, 50%) var(--lg-my, 0%),
+      rgba(255, 255, 255, 0.24),
+      rgba(255, 255, 255, 0) 70%
+    ),
+    var(--lg-sheen),
+    var(--lg-tint) !important;
+  backdrop-filter: var(--lg-backdrop) !important;
+  -webkit-backdrop-filter: var(--lg-backdrop) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-rim-shadow) !important;
+}
+
+.taskbar-container:hover,
+.taskbar-tray-container:hover {
+  border-color: rgba(255, 255, 255, 0.50) !important;
+  box-shadow: var(--lg-rim-shadow-hover) !important;
+}
+
+.glass-context-menu,
+.glass-modal,
+.glass-tooltip,
+.confirm-modal-dialog {
+  background:
+    var(--lg-sheen),
+    var(--lg-tint-menu) !important;
+  backdrop-filter: var(--lg-backdrop) !important;
+  -webkit-backdrop-filter: var(--lg-backdrop) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-rim-shadow) !important;
+}
+
+/* Улучшаем читаемость текста на прозрачном Liquid Glass поверх светлых обоев */
+.island-surface,
+.media-widget-surface,
+.wdc-clock-widget,
+.taskbar-container,
+.taskbar-tray-container,
+.expanded-folder-view {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}

@@ -1,0 +1,324 @@
+/**
+ * WDC (Windows Desktop Customizer) - Clock Widget Styles
+ * Author: Sade
+ * Inspired by liquid-desktop and adapted to WDC Glassmorphism
+ */
+
+:root {
+  --clock-accent: var(--island-accent, #007AFF);
+  --clock-bg-dark: rgba(18, 21, 31, 0.72);
+  --clock-bg-light: rgba(248, 250, 255, 0.75);
+  --clock-border-dark: rgba(255, 255, 255, 0.18);
+  --clock-border-light: rgba(255, 255, 255, 0.55);
+  --clock-shadow: 0 14px 42px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --clock-shadow-dragging: 0 22px 55px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ==========================================================================
+   Виджет часов (Главный контейнер)
+   ========================================================================== */
+.wdc-clock-widget {
+  position: absolute;
+  top: 100px;
+  left: 100px;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 16px 28px 18px 28px;
+  min-width: 260px;
+  
+  /* Эффект Glassmorphism */
+  background: radial-gradient(130% 90% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 65%),
+              var(--clock-bg-dark);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid var(--clock-border-dark);
+  border-radius: 32px;
+  box-shadow: var(--clock-shadow);
+
+  color: #ffffff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  z-index: 15;
+  pointer-events: auto;
+  will-change: transform, left, top;
+  overflow: hidden;
+  touch-action: none;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease, background 0.25s ease;
+}
+
+/* Верхнее световое свечение (Specular Highlight) */
+.wdc-clock-widget .clock-glow-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  border-top-left-radius: 32px;
+  border-top-right-radius: 32px;
+}
+
+/* Состояние перетаскивания (Dragging) */
+.wdc-clock-widget.is-dragging {
+  cursor: grabbing !important;
+  z-index: 9999 !important;
+  box-shadow: var(--clock-shadow-dragging);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Тело виджета */
+.wdc-clock-widget .clock-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* Клики и перетаскивание обрабатываются виджетом */
+  width: 100%;
+}
+
+/* ==========================================================================
+   Ряд времени (Часы, Двоеточие, Минуты, Секунды, AM/PM)
+   ========================================================================== */
+.clock-time-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.clock-digits {
+  display: inline-block;
+  font-weight: 600;
+  font-size: 56px;
+  color: #ffffff;
+}
+
+.clock-colon {
+  display: inline-block;
+  font-weight: 500;
+  font-size: 52px;
+  margin: 0 2px;
+  color: rgba(255, 255, 255, 0.85);
+  animation: colonBlink 2s infinite ease-in-out;
+}
+
+@keyframes colonBlink {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.45; }
+}
+
+/* Секунды */
+.clock-seconds-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  margin-left: 4px;
+}
+
+.clock-seconds-colon {
+  font-size: 24px;
+  font-weight: 400;
+  margin-right: 1px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.clock-seconds {
+  font-size: 28px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.82);
+  display: inline-block;
+  min-width: 32px;
+  text-align: left;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+/* Микро-пульсация секунд */
+.clock-seconds.pulse-tick {
+  animation: secondPulse 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes secondPulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.06); color: var(--clock-accent); }
+  100% { transform: scale(1); }
+}
+
+/* AM / PM индикатор */
+.clock-ampm {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-left: 8px;
+  color: var(--clock-accent);
+}
+
+/* ==========================================================================
+   Ряд даты (Календарь, День недели, Число, Месяц)
+   ========================================================================== */
+.clock-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.clock-calendar-icon {
+  color: var(--clock-accent);
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.clock-date-text {
+  text-transform: capitalize;
+}
+
+/* ==========================================================================
+   Темы оформления виджета (Dark Glass, Light Glass, Accent Glow)
+   ========================================================================== */
+/* Тёмное стекло (по умолчанию) */
+.wdc-clock-widget.theme-dark,
+.wdc-clock-widget.theme-glass-dark {
+  background: radial-gradient(130% 90% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 65%),
+              rgba(18, 21, 31, 0.74);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Светлое стекло */
+.wdc-clock-widget.theme-light {
+  background: radial-gradient(130% 90% at 50% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.45) 80%),
+              rgba(240, 243, 249, 0.76);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #161823;
+}
+.wdc-clock-widget.theme-light .clock-digits,
+.wdc-clock-widget.theme-light .clock-colon {
+  color: #12141d;
+  text-shadow: none;
+}
+.wdc-clock-widget.theme-light .clock-seconds {
+  color: rgba(18, 20, 29, 0.7);
+}
+.wdc-clock-widget.theme-light .clock-date-row {
+  color: rgba(18, 20, 29, 0.68);
+  text-shadow: none;
+}
+
+/* Акцентное стекло (цвет синхронизируется с динамическим островом) */
+.wdc-clock-widget.theme-accent {
+  background: radial-gradient(130% 90% at 50% 0%, color-mix(in srgb, var(--clock-accent) 35%, transparent) 0%, rgba(18, 21, 31, 0.78) 85%);
+  border-color: color-mix(in srgb, var(--clock-accent) 45%, rgba(255, 255, 255, 0.2));
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42), 0 0 24px color-mix(in srgb, var(--clock-accent) 25%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================================================================
+   Размеры виджета (Standard, Compact, Large)
+   ========================================================================== */
+/* Compact */
+.wdc-clock-widget.size-compact {
+  padding: 12px 20px 14px 20px;
+  border-radius: 26px;
+  min-width: 210px;
+}
+.wdc-clock-widget.size-compact .clock-digits { font-size: 42px; }
+.wdc-clock-widget.size-compact .clock-colon { font-size: 38px; }
+.wdc-clock-widget.size-compact .clock-seconds { font-size: 22px; min-width: 24px; }
+.wdc-clock-widget.size-compact .clock-date-row { font-size: 13px; margin-top: 4px; }
+
+/* Large */
+.wdc-clock-widget.size-large {
+  padding: 20px 36px 22px 36px;
+  border-radius: 38px;
+  min-width: 320px;
+}
+.wdc-clock-widget.size-large .clock-digits { font-size: 68px; }
+.wdc-clock-widget.size-large .clock-colon { font-size: 64px; }
+.wdc-clock-widget.size-large .clock-seconds { font-size: 34px; min-width: 38px; }
+.wdc-clock-widget.size-large .clock-date-row { font-size: 16px; margin-top: 8px; }
+
+/* ==========================================================================
+   Контекстное меню настроек часов
+   ========================================================================== */
+.clock-context-menu {
+  position: absolute;
+  min-width: 220px;
+  z-index: 20000 !important;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 70%),
+              rgba(22, 25, 36, 0.94);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  padding: 8px;
+  font-size: 13px;
+  color: #ffffff;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.clock-context-menu .menu-header-title {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.clock-context-menu .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.clock-context-menu .menu-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateX(2px);
+  color: #ffffff;
+}
+
+.clock-context-menu .menu-item:active {
+  transform: scale(0.98);
+}
+
+.clock-context-menu .menu-item svg {
+  color: var(--clock-accent);
+  flex-shrink: 0;
+}
+
+.clock-context-menu .menu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 6px 4px;
+}
+
+.clock-context-menu .menu-item.danger:hover {
+  background: rgba(255, 59, 48, 0.22);
+  color: #ff453a;
+}
+.clock-context-menu .menu-item.danger svg {
+  color: #ff453a;
+}

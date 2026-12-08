@@ -1,0 +1,29 @@
+Windows Registry Editor Version 5.00
+
+; ==============================================================================
+; Регистрация пункта "Создать красивую папку (WDC)" в контекстном меню Рабочего стола
+; Автор: Sade
+; Проект: Windows Desktop Customizer (WDC)
+;
+; ВНИМАНИЕ: Замените путь C:\\Program Files\\WDC\\WDC.exe на реальный путь к вашей установке!
+; (Или запустите WDC.exe --register-menu из командной строки для автоматической настройки)
+; ==============================================================================
+
+; 1. Клик по чистому рабочему столу (Desktop Background)
+[HKEY_CURRENT_USER\Software\Classes\DesktopBackground\Shell\WDC]
+@="Создать красивую папку (WDC)"
+"MUIVerb"="Создать красивую папку (WDC)"
+"Icon"="\"C:\\Program Files\\WDC\\WDC.exe\",0"
+"Position"="Top"
+
+[HKEY_CURRENT_USER\Software\Classes\DesktopBackground\Shell\WDC\command]
+@="\"C:\\Program Files\\WDC\\WDC.exe\" --create"
+
+; 2. Клик по фону проводника Windows (Directory Background)
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\WDC]
+@="Создать красивую папку (WDC)"
+"MUIVerb"="Создать красивую папку (WDC)"
+"Icon"="\"C:\\Program Files\\WDC\\WDC.exe\",0"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\WDC\command]
+@="\"C:\\Program Files\\WDC\\WDC.exe\" --create"
