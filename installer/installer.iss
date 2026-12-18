@@ -5,7 +5,7 @@
 
 #define MyAppName "Windows Desktop Customizer"
 #define MyAppShortName "WDC"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "Sade"
 #define MyAppExeName "WDC.exe"
 

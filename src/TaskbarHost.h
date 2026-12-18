@@ -91,6 +91,7 @@ public:
     void TerminateTrayApp(DWORD pid);
     void OpenTaskManager();
     void BrowseAndPinApp();
+    void SendBluetoothDevices();
     void OnForegroundWindowChanged();
 
 private:

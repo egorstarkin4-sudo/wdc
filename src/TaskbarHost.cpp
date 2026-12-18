@@ -4,6 +4,7 @@
 #include "ShortcutScanner.h"
 #include "ProgramLauncher.h"
 #include "SystemVolumeManager.h"
+#include "BluetoothManager.h"
 #include "Logger.h"
 #include "resource.h"
 #include <windows.h>
@@ -45,7 +46,7 @@ static void CALLBACK TaskbarWinEventProc(HWINEVENTHOOK, DWORD event, HWND, LONG 
 }
 
 bool TaskbarHost::IsPointInInteractiveRegion(POINT ptClient) const {
-    if (!m_isTaskbarVisible || !m_isUiReady || m_isAutohideHidden) {
+    if (!m_isVisible || !m_isTaskbarVisible || !m_isUiReady || m_isAutohideHidden) {
         return false;
     }
 
@@ -89,7 +90,7 @@ bool TaskbarHost::IsPointInInteractiveRegion(POINT ptClient) const {
 void TaskbarHost::UpdateTransparentState(POINT ptScreen) {
     if (!m_hTaskbarWnd || !IsWindow(m_hTaskbarWnd)) return;
 
-    if (!m_isTaskbarVisible || !m_isUiReady || m_isAutohideHidden) {
+    if (!m_isVisible || !m_isTaskbarVisible || !m_isUiReady || m_isAutohideHidden) {
         SetTransparent(true);
         return;
     }
@@ -173,12 +174,14 @@ bool TaskbarHost::Initialize(HINSTANCE hInstance) {
         return false;
     }
 
-    // Проверяем, нужно ли скрыть стандартную панель задач Windows
+    // Загружаем флаг enabled и настройку скрытия стандартной панели задач Windows
     try {
         std::string tbJson = ConfigManager::Instance().LoadTaskbarJson();
         auto j = json::parse(tbJson);
+        m_isVisible = j.value("enabled", true);
+        m_isTaskbarVisible = m_isVisible;
         bool replaceWin = j.value("replaceWindowsTaskbar", true);
-        if (replaceWin) {
+        if (m_isVisible && replaceWin) {
             SetWindowsTaskbarVisible(false);
         }
     } catch (...) {}
@@ -540,11 +543,18 @@ LRESULT TaskbarHost::HandleMessage(HWND hWnd, UINT message, WPARAM wParam, LPARA
     }
     case WM_TIMER: {
         if (wParam == TIMER_ID_TASKBAR_POLL) {
-            SubclassWebViewChildren(m_hTaskbarWnd);
-            UpdateRunningWindows();
+            if (m_isVisible) {
+                SubclassWebViewChildren(m_hTaskbarWnd);
+                UpdateRunningWindows();
+            }
         } else if (wParam == TIMER_ID_TASKBAR_SYSTEM) {
-            UpdateSystemInfo();
+            if (m_isVisible) {
+                UpdateSystemInfo();
+            }
         } else if (wParam == TIMER_ID_AUTOHIDE_EDGE) {
+            if (!m_isVisible) {
+                return 0;
+            }
             // Если пользователь открыл окно скрытых значков трея — ждём его закрытия, затем снова прячем Shell_TrayWnd
             if (m_trayOverflowActive) {
                 if (GetTickCount64() - m_trayOverflowStartTick > 450) {
@@ -586,7 +596,7 @@ LRESULT TaskbarHost::HandleMessage(HWND hWnd, UINT message, WPARAM wParam, LPARA
             // Если UI готов, панель скрыта и включено автоскрытие или поверх фуллскрин-окно —
             // показываем панель ТОЛЬКО при реальном наведении видимым курсором (исключаем вращение камеры в играх!)
             static ULONGLONG s_edgeDwellStart = 0;
-            if (m_isUiReady && !m_isTaskbarVisible && (m_autohideEnabled || m_isFullscreenCovered)) {
+            if (m_isVisible && m_isUiReady && !m_isTaskbarVisible && (m_autohideEnabled || m_isFullscreenCovered)) {
                 CURSORINFO ci = { sizeof(CURSORINFO) };
                 bool cursorVisible = GetCursorInfo(&ci) && ((ci.flags & CURSOR_SHOWING) != 0);
                 bool anyMouseBtnDown =
@@ -1107,6 +1117,7 @@ void TaskbarHost::CheckFullscreenCoverage() {
 }
 
 void TaskbarHost::OnForegroundWindowChanged() {
+    if (!m_isVisible) return;
     if (m_isWindowsTaskbarHidden && !m_trayOverflowActive) {
         HWND hTray = FindWindowW(L"Shell_TrayWnd", NULL);
         if (hTray && IsWindowVisible(hTray)) {
@@ -1632,50 +1643,50 @@ void TaskbarHost::BrowseAndPinApp() {
 }
 
 void TaskbarHost::UpdateWorkArea(bool dockActive) {
-    RECT rc = { 0 };
-    SystemParametersInfoW(SPI_GETWORKAREA, 0, &rc, 0);
-    int screenH = GetSystemMetrics(SM_CYSCREEN);
-    int screenW = GetSystemMetrics(SM_CXSCREEN);
+    std::thread([dockActive]() {
+        RECT cur = { 0 };
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &cur, 0);
+        int screenH = GetSystemMetrics(SM_CYSCREEN);
+        int screenW = GetSystemMetrics(SM_CXSCREEN);
+        int targetBottom = dockActive ? (screenH - 68) : (screenH - 48);
 
-    if (dockActive) {
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = screenW;
-        rc.bottom = screenH - 68; // WDC плавающий док (58px высота + 10px отступ)
-    } else {
-        rc.left = 0;
-        rc.top = 0;
-        rc.right = screenW;
-        rc.bottom = screenH - 48; // Стандартная панель задач Windows
-    }
-    SystemParametersInfoW(SPI_SETWORKAREA, 0, &rc, SPIF_SENDCHANGE);
+        if (cur.left == 0 && cur.top == 0 && cur.right == screenW && cur.bottom == targetBottom) {
+            return;
+        }
+
+        RECT rc = { 0, 0, screenW, targetBottom };
+        // Флаг 0 обновляет рабочую область мгновенно без синхронной блокировки всех окон,
+        // а SendNotifyMessageW рассылает WM_SETTINGCHANGE асинхронно — без зависания экрана и мигания обоев!
+        SystemParametersInfoW(SPI_SETWORKAREA, 0, &rc, 0);
+        SendNotifyMessageW(HWND_BROADCAST, WM_SETTINGCHANGE, SPI_SETWORKAREA, 0);
+    }).detach();
 }
 
 void TaskbarHost::SetWindowsTaskbarVisible(bool visible) {
     m_isWindowsTaskbarHidden = !visible;
     m_trayOverflowActive = false;
-    HWND hTray = FindWindowW(L"Shell_TrayWnd", NULL);
-    if (hTray) {
+
+    auto applyTray = [visible](HWND h) {
+        if (!h || !IsWindow(h)) return;
         if (visible) {
-            SetLayeredWindowAttributes(hTray, 0, 255, LWA_ALPHA);
-            ShowWindow(hTray, SW_SHOW);
-            SetWindowPos(hTray, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            LONG_PTR ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
+            if (ex & WS_EX_LAYERED) {
+                SetLayeredWindowAttributes(h, 0, 255, LWA_ALPHA);
+            }
+            SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_ASYNCWINDOWPOS);
         } else {
-            SetLayeredWindowAttributes(hTray, 0, 255, LWA_ALPHA);
-            ShowWindow(hTray, SW_HIDE);
-            SetWindowPos(hTray, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_HIDEWINDOW);
+            SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_HIDEWINDOW | SWP_ASYNCWINDOWPOS);
         }
-    }
+    };
+
+    applyTray(FindWindowW(L"Shell_TrayWnd", NULL));
     HWND hSecTray = NULL;
     while ((hSecTray = FindWindowExW(NULL, hSecTray, L"Shell_SecondaryTrayWnd", NULL)) != NULL) {
-        if (visible) {
-            ShowWindow(hSecTray, SW_SHOW);
-            SetWindowPos(hSecTray, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-        } else {
-            ShowWindow(hSecTray, SW_HIDE);
-            SetWindowPos(hSecTray, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_HIDEWINDOW);
-        }
+        applyTray(hSecTray);
     }
+
     UpdateWorkArea(!visible);
     LOG_INFO(visible ? L"Стандартная панель задач Windows отображена." : L"Стандартная панель задач Windows скрыта.");
 }
@@ -1693,19 +1704,57 @@ void TaskbarHost::ToggleVisibility() {
 void TaskbarHost::SetVisibleExplicit(bool visible) {
     m_isVisible = visible;
     m_isTaskbarVisible = visible;
-    if (m_hTaskbarWnd && IsWindow(m_hTaskbarWnd)) {
-        ShowWindow(m_hTaskbarWnd, m_isVisible ? SW_SHOWNOACTIVATE : SW_HIDE);
-    }
-    if (!m_isVisible) {
+
+    // 1. Мгновенно (0 мс) скрываем или показываем наше окно, не дожидаясь диска и Explorer
+    if (!visible) {
+        m_isModalOpen = false;
+        m_isMenuOpen = false;
+        m_isExpanded = false;
         SetTransparent(true);
+        if (m_hTaskbarWnd && IsWindow(m_hTaskbarWnd)) {
+            ShowWindow(m_hTaskbarWnd, SW_HIDE);
+        }
+        if (m_webViewController) {
+            m_webViewController->put_IsVisible(FALSE);
+        }
+    } else {
+        SetTaskbarVisible(true, false);
+        UpdateRunningWindows();
+        UpdateSystemInfo();
     }
+
+    json msg;
+    msg["type"] = "taskbarEnabledChanged";
+    msg["enabled"] = visible;
+    SendJsonToWeb(msg.dump());
+
+    // 2. Переключение стандартной панели Windows делаем сразу асинхронно (SWP_ASYNCWINDOWPOS)
+    if (!visible && m_isWindowsTaskbarHidden) {
+        SetWindowsTaskbarVisible(true);
+    }
+
+    // 3. Сохранение enabled в taskbar.json и повторное скрытие системной панели (при включении) — в фоновом потоке
+    std::thread([this, visible]() {
+        try {
+            std::string tbJson = ConfigManager::Instance().LoadTaskbarJson();
+            json cfg = json::parse(tbJson);
+            cfg["enabled"] = visible;
+            bool replaceWin = cfg.value("replaceWindowsTaskbar", true);
+            ConfigManager::Instance().SaveTaskbarJson(cfg.dump(4));
+
+            if (visible && m_isVisible && replaceWin && !m_isWindowsTaskbarHidden) {
+                SetWindowsTaskbarVisible(false);
+            }
+        } catch (...) {}
+    }).detach();
 }
 
 void TaskbarHost::ApplyExternalConfig(const std::string& configJsonStr) {
     try {
         auto cfg = json::parse(configJsonStr);
+        cfg["enabled"] = m_isVisible;
         bool replaceWin = cfg.value("replaceWindowsTaskbar", true);
-        if (replaceWin != m_isWindowsTaskbarHidden) {
+        if (m_isVisible && replaceWin != m_isWindowsTaskbarHidden) {
             SetWindowsTaskbarVisible(!replaceWin);
         }
         m_autohideEnabled = cfg.value("autohide", false);
@@ -1720,12 +1769,16 @@ void TaskbarHost::ApplyExternalConfig(const std::string& configJsonStr) {
 
         json resp;
         resp["type"] = "initTaskbar";
+        resp["enabled"] = m_isVisible;
         resp["config"] = cfg;
         SendJsonToWeb(resp.dump());
     } catch (...) {}
 }
 
 void TaskbarHost::SetTaskbarVisible(bool visible, bool animating) {
+    if (visible && !m_isVisible) {
+        return;
+    }
     m_isTaskbarVisible = visible;
     if (!m_hTaskbarWnd || !IsWindow(m_hTaskbarWnd)) return;
 
@@ -1819,6 +1872,17 @@ void TaskbarHost::UpdateSystemInfo() {
     SendJsonToWeb(j.dump());
 }
 
+void TaskbarHost::SendBluetoothDevices() {
+    std::thread([this]() {
+        try {
+            json resp = json::parse(BluetoothManager::Instance().GetDevicesJson(), nullptr, false);
+            if (!resp.is_object()) resp = json::object();
+            resp["type"] = "bluetoothDevicesData";
+            SendJsonToWeb(resp.dump());
+        } catch (...) {}
+    }).detach();
+}
+
 void TaskbarHost::OnWebMessageReceived(ICoreWebView2*, ICoreWebView2WebMessageReceivedEventArgs* args) {
     PWSTR rawJson = nullptr;
     HRESULT hr = args->get_WebMessageAsJson(&rawJson);
@@ -1866,6 +1930,7 @@ void TaskbarHost::OnWebMessageReceived(ICoreWebView2*, ICoreWebView2WebMessageRe
 
             json resp;
             resp["type"] = "initTaskbar";
+            resp["enabled"] = m_isVisible;
             resp["config"] = tbObj;
             SendJsonToWeb(resp.dump());
 
@@ -1873,12 +1938,14 @@ void TaskbarHost::OnWebMessageReceived(ICoreWebView2*, ICoreWebView2WebMessageRe
             UpdateRunningWindows();
             // Отправляем системную информацию (батарея, громкость)
             UpdateSystemInfo();
+            // Отправляем актуальный список Bluetooth-устройств для индикатора в трее
+            SendBluetoothDevices();
 
         } else if (type == "uiReady") {
             // Сигнал от JS: страница taskbar.html полностью загрузила DOM, CSS и прозрачный фон!
             m_isUiReady = true;
             LOG_INFO(L"TaskbarHost: Получен сигнал uiReady от JS. Плавное отображение окна...");
-            if (m_isTaskbarVisible && !m_isAutohideHidden) {
+            if (m_isVisible && m_isTaskbarVisible && !m_isAutohideHidden) {
                 int posY = m_screenHeight - m_currentBarHeight;
                 SetWindowPos(
                     m_hTaskbarWnd, HWND_TOPMOST,
@@ -2090,6 +2157,42 @@ void TaskbarHost::OnWebMessageReceived(ICoreWebView2*, ICoreWebView2WebMessageRe
 
         } else if (type == "openNetworkAdapters") {
             ShellExecuteW(NULL, L"open", L"ncpa.cpl", NULL, NULL, SW_SHOW);
+
+        } else if (type == "getBluetoothDevices") {
+            SendBluetoothDevices();
+
+        } else if (type == "connectBluetoothDevice") {
+            std::string addr = j.value("address", "");
+            if (!addr.empty()) {
+                std::thread([this, addr]() {
+                    bool ok = BluetoothManager::Instance().ConnectDevice(addr);
+                    Sleep(650);
+                    json resp = json::parse(BluetoothManager::Instance().GetDevicesJson(), nullptr, false);
+                    if (!resp.is_object()) resp = json::object();
+                    resp["type"] = "bluetoothDevicesData";
+                    resp["actionAddress"] = addr;
+                    resp["actionSuccess"] = ok;
+                    SendJsonToWeb(resp.dump());
+                }).detach();
+            }
+
+        } else if (type == "disconnectBluetoothDevice") {
+            std::string addr = j.value("address", "");
+            if (!addr.empty()) {
+                std::thread([this, addr]() {
+                    bool ok = BluetoothManager::Instance().DisconnectDevice(addr);
+                    Sleep(450);
+                    json resp = json::parse(BluetoothManager::Instance().GetDevicesJson(), nullptr, false);
+                    if (!resp.is_object()) resp = json::object();
+                    resp["type"] = "bluetoothDevicesData";
+                    resp["actionAddress"] = addr;
+                    resp["actionSuccess"] = ok;
+                    SendJsonToWeb(resp.dump());
+                }).detach();
+            }
+
+        } else if (type == "openBluetoothSettings") {
+            ProgramLauncher::Instance().LaunchUtf8("ms-settings:bluetooth", "", false);
         }
 
     } catch (const std::exception& ex) {

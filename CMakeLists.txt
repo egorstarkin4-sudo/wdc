@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(WDC VERSION 1.0.0 LANGUAGES CXX C)
+project(WDC VERSION 1.0.1 LANGUAGES CXX C)
 
 # Установка стандарта C++17
 set(CMAKE_CXX_STANDARD 17)
@@ -65,6 +65,8 @@ set(SOURCES
     src/ShellContextMenu.cpp
     src/ExplorerWinterOverlay.h
     src/ExplorerWinterOverlay.cpp
+    src/BluetoothManager.h
+    src/BluetoothManager.cpp
     src/Logger.h
     src/resource.h
     src/app.rc
@@ -112,6 +114,8 @@ target_link_libraries(WDC PRIVATE
     windowsapp
     comctl32
     dwmapi
+    bthprops
+    ws2_32
 )
 
 # Копирование папки web/ рядом с исполняемым файлом после успешной сборки

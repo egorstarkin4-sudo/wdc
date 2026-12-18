@@ -121,6 +121,14 @@
       </svg>
     </div>
 
+    <!-- Bluetooth устройства -->
+    <div id="tray-bluetooth" class="tray-item bluetooth-item" title="Bluetooth устройства">
+      <svg class="tray-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+      </svg>
+      <span id="tray-bluetooth-dot" class="bt-tray-dot" style="display: none;"></span>
+    </div>
+
     <!-- Регулятор громкости -->
     <div id="tray-volume" class="tray-item volume-item" title="Громкость системы">
       <svg id="volume-icon-svg" class="tray-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -183,6 +191,37 @@
     </div>
     <div class="cal-grid" id="cal-grid"></div>
     <div class="cal-footer" id="cal-footer">Сегодня</div>
+  </div>
+
+  <!-- Стеклянное окно Bluetooth-устройств (Liquid Glass) -->
+  <div id="tray-bluetooth-popup" class="tray-bluetooth-popup" style="display: none;">
+    <div class="bt-header">
+      <div class="bt-title-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+        </svg>
+        <div>
+          <div class="bt-title">Bluetooth</div>
+          <div class="bt-subtitle" id="bt-subtitle">Поиск устройств...</div>
+        </div>
+      </div>
+      <div class="bt-header-actions">
+        <button id="bt-btn-refresh" class="bt-icon-btn" title="Обновить список">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+        <button id="bt-btn-settings" class="bt-icon-btn" title="Параметры Bluetooth Windows">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="bt-divider"></div>
+    <div id="bt-devices-list" class="bt-devices-list"></div>
   </div>
 
   <!-- Стеклянное контекстное меню панели задач -->

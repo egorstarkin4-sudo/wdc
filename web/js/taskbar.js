@@ -29,6 +29,7 @@
   let runningApps = [];
   let runningAppOrder = []; // Пользовательский порядок незакреплённых запущенных приложений (по hwnd)
   let suppressNextClickUntil = 0;
+  let isTaskbarEnabled = true;
   let isDesktopActive = true;
   let isAutohideHidden = false;
   let isFullscreenCovered = false;
@@ -39,13 +40,14 @@
   let isContextMenuOpen = false;
   let isTrayOverflowOpen = false;
   let isCalendarOpen = false;
+  let isBluetoothOpen = false;
   let isHoveringTaskbar = false;
   let isPointerDownOnDock = false;
   let pendingAppsRender = false;
   let activeContextTarget = null; // { type: 'pinned'|'running'|'empty', ... }
 
   function isMouseOverTaskbar() {
-    return isHoveringTaskbar || isSettingsModalOpen || isContextMenuOpen || isTrayOverflowOpen || isCalendarOpen || isDraggingPinned;
+    return isHoveringTaskbar || isSettingsModalOpen || isContextMenuOpen || isTrayOverflowOpen || isCalendarOpen || isBluetoothOpen || isDraggingPinned;
   }
 
   // DOM Элементы
@@ -87,6 +89,13 @@
   const calBtnPrev = document.getElementById('cal-btn-prev');
   const calBtnNext = document.getElementById('cal-btn-next');
   const calBtnToday = document.getElementById('cal-btn-today');
+  const trayBluetoothBtn = document.getElementById('tray-bluetooth');
+  const trayBluetoothDot = document.getElementById('tray-bluetooth-dot');
+  const trayBluetoothPopup = document.getElementById('tray-bluetooth-popup');
+  const btSubtitleEl = document.getElementById('bt-subtitle');
+  const btDevicesListEl = document.getElementById('bt-devices-list');
+  const btBtnRefresh = document.getElementById('bt-btn-refresh');
+  const btBtnSettings = document.getElementById('bt-btn-settings');
   const taskbarContextMenu = document.getElementById('taskbar-context-menu');
   const ctxMenuTitle = document.getElementById('ctx-menu-title');
   const ctxActionOpen = document.getElementById('ctx-action-open');
@@ -211,7 +220,201 @@
     if (isSettingsModalOpen) updateModalHitRect(true);
     if (isContextMenuOpen) updateMenuHitRect(true);
     else if (isCalendarOpen) updateCalendarHitRect(true);
+    else if (isBluetoothOpen) updateBluetoothHitRect(true);
     else if (isTrayOverflowOpen) updateTrayOverflowHitRect(true);
+  }
+
+  // =========================================================================
+  // Стеклянное окно Bluetooth-устройств
+  // =========================================================================
+  let btPendingAddrs = new Set();
+
+  function getBtDeviceIconSvg(category) {
+    switch (category) {
+      case 'audio':
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>';
+      case 'mouse':
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"></rect><line x1="12" y1="7" x2="12" y2="11"></line></svg>';
+      case 'keyboard':
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="10" x2="6" y2="10"></line><line x1="10" y1="10" x2="10" y2="10"></line><line x1="14" y1="10" x2="14" y2="10"></line><line x1="18" y1="10" x2="18" y2="10"></line><line x1="7" y1="14" x2="17" y2="14"></line></svg>';
+      case 'gamepad':
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="4"></rect></svg>';
+      case 'phone':
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>';
+      default:
+        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline></svg>';
+    }
+  }
+
+  function updateBluetoothHitRect(isOpen) {
+    if (!isOpen || !trayBluetoothPopup) {
+      if (!isContextMenuOpen && !isTrayOverflowOpen && !isCalendarOpen) {
+        postToHost({ type: 'setMenuRect', isOpen: false });
+      }
+      return;
+    }
+    const rect = trayBluetoothPopup.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    postToHost({
+      type: 'setMenuRect',
+      isOpen: true,
+      rect: {
+        x: Math.round((rect.left - 6) * dpr),
+        y: Math.round((rect.top - 6) * dpr),
+        width: Math.round((rect.width + 12) * dpr),
+        height: Math.round((rect.height + 12) * dpr)
+      }
+    });
+  }
+
+  function renderBluetoothDevices(data) {
+    const devices = Array.isArray(data && data.devices) ? data.devices : [];
+    const available = data ? (data.available !== false) : true;
+    const radioOn = data ? (data.radioOn !== false) : true;
+    if (data && data.actionAddress) {
+      btPendingAddrs.delete(data.actionAddress);
+    }
+
+    const connectedDevs = devices.filter(d => d.connected);
+    if (trayBluetoothBtn) {
+      trayBluetoothBtn.classList.toggle('has-connected', connectedDevs.length > 0);
+      trayBluetoothBtn.style.opacity = (!available || !radioOn) ? '0.45' : '';
+      if (!available) {
+        trayBluetoothBtn.dataset.btTip = 'Bluetooth адаптер не найден';
+      } else if (!radioOn) {
+        trayBluetoothBtn.dataset.btTip = 'Bluetooth выключен';
+      } else if (connectedDevs.length > 0) {
+        trayBluetoothBtn.dataset.btTip = 'Bluetooth: ' + connectedDevs.map(d => d.name).join(', ');
+      } else {
+        trayBluetoothBtn.dataset.btTip = 'Bluetooth: нет подключённых устройств';
+      }
+    }
+    if (trayBluetoothDot) {
+      trayBluetoothDot.style.display = connectedDevs.length > 0 ? 'block' : 'none';
+    }
+
+    if (btSubtitleEl) {
+      if (!available) btSubtitleEl.textContent = 'Адаптер не найден';
+      else if (!radioOn) btSubtitleEl.textContent = 'Bluetooth выключен';
+      else if (connectedDevs.length > 0) btSubtitleEl.textContent = `Подключено: ${connectedDevs.length}`;
+      else btSubtitleEl.textContent = devices.length > 0 ? `Сопряжено устройств: ${devices.length}` : 'Нет сопряжённых устройств';
+    }
+
+    if (!btDevicesListEl) return;
+    btDevicesListEl.innerHTML = '';
+
+    if (!available) {
+      btDevicesListEl.innerHTML = '<div class="bt-empty">Bluetooth-адаптер на этом ПК не обнаружен</div>';
+      if (isBluetoothOpen) requestAnimationFrame(() => updateBluetoothHitRect(true));
+      return;
+    }
+
+    if (devices.length === 0) {
+      btDevicesListEl.innerHTML = '<div class="bt-empty">Нет подключённых или ранее сопряжённых устройств</div>';
+      if (isBluetoothOpen) requestAnimationFrame(() => updateBluetoothHitRect(true));
+      return;
+    }
+
+    devices.forEach(dev => {
+      const row = document.createElement('div');
+      row.className = 'bt-device-row' + (dev.connected ? ' is-connected' : '');
+
+      const left = document.createElement('div');
+      left.className = 'bt-dev-left';
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'bt-dev-icon';
+      iconWrap.innerHTML = getBtDeviceIconSvg(dev.category);
+      left.appendChild(iconWrap);
+
+      const meta = document.createElement('div');
+      meta.className = 'bt-dev-meta';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'bt-dev-name';
+      nameEl.textContent = dev.name || dev.address;
+      meta.appendChild(nameEl);
+
+      const statusEl = document.createElement('div');
+      statusEl.className = 'bt-dev-status';
+      statusEl.textContent = dev.connected ? 'Подключено' : 'Сопряжено (отключено)';
+      meta.appendChild(statusEl);
+
+      left.appendChild(meta);
+      row.appendChild(left);
+
+      const btn = document.createElement('button');
+      btn.className = 'bt-action-btn';
+      const isPending = btPendingAddrs.has(dev.address);
+      btn.disabled = isPending;
+      btn.textContent = isPending ? '...' : (dev.connected ? 'Отключить' : 'Подключить');
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (btPendingAddrs.has(dev.address)) return;
+        btPendingAddrs.add(dev.address);
+        btn.disabled = true;
+        btn.textContent = '...';
+        postToHost({
+          type: dev.connected ? 'disconnectBluetoothDevice' : 'connectBluetoothDevice',
+          address: dev.address
+        });
+      });
+
+      row.appendChild(btn);
+      btDevicesListEl.appendChild(row);
+    });
+
+    if (isBluetoothOpen) {
+      requestAnimationFrame(() => updateBluetoothHitRect(true));
+    }
+  }
+
+  function openBluetoothPopup() {
+    if (!trayBluetoothPopup) return;
+    if (isContextMenuOpen) closeContextMenu();
+    if (isSettingsModalOpen) closeSettingsModal();
+    if (isTrayOverflowOpen) closeTrayOverflowPopup();
+    if (isCalendarOpen) closeCalendarPopup();
+
+    isBluetoothOpen = true;
+    showTaskbar();
+    postToHost({ type: 'setTaskbarExpanded', expanded: true });
+    trayBluetoothPopup.style.display = 'block';
+    if (btDevicesListEl && btDevicesListEl.children.length === 0) {
+      btDevicesListEl.innerHTML = '<div class="bt-empty">Загрузка устройств...</div>';
+    }
+
+    if (window.anime) {
+      window.anime.remove(trayBluetoothPopup);
+      window.anime({
+        targets: trayBluetoothPopup,
+        opacity: [0, 1],
+        translateY: [14, 0],
+        scale: [0.94, 1],
+        duration: 240,
+        easing: 'easeOutCubic',
+        complete: () => updateBluetoothHitRect(true)
+      });
+    } else {
+      updateBluetoothHitRect(true);
+    }
+    setTimeout(() => updateBluetoothHitRect(true), 60);
+    postToHost({ type: 'getBluetoothDevices' });
+  }
+
+  function closeBluetoothPopup() {
+    if (!isBluetoothOpen) return;
+    isBluetoothOpen = false;
+    if (trayBluetoothPopup) trayBluetoothPopup.style.display = 'none';
+    updateBluetoothHitRect(false);
+    if (!isContextMenuOpen && !isSettingsModalOpen && !isTrayOverflowOpen && !isCalendarOpen) {
+      postToHost({ type: 'setTaskbarExpanded', expanded: false });
+    }
+    setTimeout(updateAllHitRects, 60);
+    if ((taskbarConfig.autohide || isFullscreenCovered) && !isDesktopActive) {
+      scheduleAutohide(350);
+    }
   }
 
   // =========================================================================
@@ -325,6 +528,7 @@
     if (isContextMenuOpen) closeContextMenu();
     if (isSettingsModalOpen) closeSettingsModal();
     if (isTrayOverflowOpen) closeTrayOverflowPopup();
+    if (isBluetoothOpen) closeBluetoothPopup();
 
     isCalendarOpen = true;
     const now = new Date();
@@ -395,6 +599,7 @@
     if (isContextMenuOpen) closeContextMenu();
     if (isSettingsModalOpen) closeSettingsModal();
     if (isCalendarOpen) closeCalendarPopup();
+    if (isBluetoothOpen) closeBluetoothPopup();
 
     isTrayOverflowOpen = true;
     if (trayOverflowBtn) trayOverflowBtn.classList.add('active');
@@ -593,6 +798,7 @@
   // Логика плавного автоскрытия (Intelli-Hide) с мгновенной синхронизацией кликов
   // =========================================================================
   function showTaskbar() {
+    if (!isTaskbarEnabled) return;
     clearTimeout(autohideTimeout);
     if (isAutohideHidden) {
       isAutohideHidden = false;
@@ -618,6 +824,7 @@
   }
 
   function hideTaskbar() {
+    if (!isTaskbarEnabled) return;
     if (!taskbarConfig.autohide && !isFullscreenCovered) return;
     if (isDesktopActive && !isFullscreenCovered) return; // На рабочем столе панель остаётся видна
     if (isMouseOverTaskbar()) return; // Не скрывать пока курсор над панелью или открыты меню
@@ -657,6 +864,7 @@
   }
 
   function scheduleAutohide(delay = 800) {
+    if (!isTaskbarEnabled) return;
     clearTimeout(autohideTimeout);
     if ((!taskbarConfig.autohide && !isFullscreenCovered) || (isDesktopActive && !isFullscreenCovered) || isMouseOverTaskbar()) {
       return;
@@ -1260,11 +1468,15 @@
     if (isCalendarOpen && trayCalendarPopup && !trayCalendarPopup.contains(e.target) && !clockItemEl.contains(e.target)) {
       closeCalendarPopup();
     }
+    if (isBluetoothOpen && trayBluetoothPopup && !trayBluetoothPopup.contains(e.target) && (!trayBluetoothBtn || !trayBluetoothBtn.contains(e.target))) {
+      closeBluetoothPopup();
+    }
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isCalendarOpen) {
-      closeCalendarPopup();
+    if (e.key === 'Escape') {
+      if (isCalendarOpen) closeCalendarPopup();
+      if (isBluetoothOpen) closeBluetoothPopup();
     }
   });
 
@@ -1808,6 +2020,33 @@
     networkItemEl.addEventListener('mouseleave', hideTooltip);
   }
 
+  if (trayBluetoothBtn) {
+    trayBluetoothBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      animateBounce(trayBluetoothBtn);
+      if (isBluetoothOpen) closeBluetoothPopup();
+      else openBluetoothPopup();
+    });
+    trayBluetoothBtn.addEventListener('mouseenter', () => {
+      showTooltip(trayBluetoothBtn, trayBluetoothBtn.dataset.btTip || 'Bluetooth устройства');
+    });
+    trayBluetoothBtn.addEventListener('mouseleave', hideTooltip);
+  }
+  if (btBtnRefresh) {
+    btBtnRefresh.addEventListener('click', (e) => {
+      e.stopPropagation();
+      btPendingAddrs.clear();
+      postToHost({ type: 'getBluetoothDevices' });
+    });
+  }
+  if (btBtnSettings) {
+    btBtnSettings.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeBluetoothPopup();
+      postToHost({ type: 'openBluetoothSettings' });
+    });
+  }
+
   // Клик по громкости
   volumeItemEl.addEventListener('click', () => {
     postToHost({ type: 'openSystemSettings' });
@@ -1822,13 +2061,48 @@
       if (!data || !data.type) return;
 
       if (data.type === 'initTaskbar') {
+        if (typeof data.enabled === 'boolean') {
+          isTaskbarEnabled = data.enabled;
+        }
         if (data.config) {
           taskbarConfig = Object.assign(taskbarConfig, data.config);
           applyTaskbarConfig();
         }
+        if (!isTaskbarEnabled) {
+          taskbarContainer.style.display = 'none';
+          taskbarTrayContainer.style.display = 'none';
+          taskbarTriggerZone.style.display = 'none';
+        } else {
+          taskbarContainer.style.display = '';
+          taskbarTrayContainer.style.display = '';
+          taskbarTriggerZone.style.display = '';
+        }
         renderPinnedApps();
-        animateTaskbarEntrance();
+        if (isTaskbarEnabled) animateTaskbarEntrance();
         postToHost({ type: 'uiReady' });
+
+      } else if (data.type === 'taskbarEnabledChanged') {
+        isTaskbarEnabled = !!data.enabled;
+        if (!isTaskbarEnabled) {
+          clearTimeout(autohideTimeout);
+          closeContextMenu();
+          closeSettingsModal();
+          closeTrayOverflowPopup();
+          closeCalendarPopup();
+          closeBluetoothPopup();
+          taskbarContainer.style.display = 'none';
+          taskbarTrayContainer.style.display = 'none';
+          taskbarTriggerZone.style.display = 'none';
+        } else {
+          taskbarContainer.style.display = '';
+          taskbarTrayContainer.style.display = '';
+          taskbarTriggerZone.style.display = '';
+          showTaskbar();
+          setTimeout(updateAllHitRects, 80);
+        }
+
+      } else if (data.type === 'bluetoothDevicesData') {
+        renderBluetoothDevices(data);
 
       } else if (data.type === 'runningAppsChanged') {
         runningApps = data.apps || [];

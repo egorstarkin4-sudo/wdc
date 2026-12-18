@@ -1083,6 +1083,249 @@ html, body {
   text-transform: capitalize;
 }
 
+/* =========================================================================
+   Стеклянное окно Bluetooth (Liquid Glass Bluetooth Popup)
+   ========================================================================= */
+.bluetooth-item {
+  position: relative;
+}
+
+.bluetooth-item.has-connected svg {
+  color: #60a5fa;
+}
+
+.bt-tray-dot {
+  position: absolute;
+  top: 7px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
+}
+
+.tray-bluetooth-popup {
+  position: fixed;
+  right: 14px;
+  bottom: calc(var(--bottom-margin, 8px) + 68px);
+  z-index: 10055;
+  width: 340px;
+  padding: 14px 14px 12px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 42%, rgba(16, 20, 32, 0.62) 100%);
+  backdrop-filter: url(#wdc-liquid-glass) blur(26px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter: url(#wdc-liquid-glass) blur(26px) saturate(200%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 8px;
+}
+
+.bt-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bt-title-wrap svg {
+  color: #60a5fa;
+  flex-shrink: 0;
+}
+
+.bt-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.bt-subtitle {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 2px;
+}
+
+.bt-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bt-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.bt-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.bt-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.bt-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 2px 0 10px;
+}
+
+.bt-devices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 270px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.bt-devices-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.bt-devices-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.bt-device-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.bt-device-row:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+.bt-device-row.is-connected {
+  background: rgba(52, 211, 153, 0.10);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+.bt-dev-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bt-dev-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+
+.bt-device-row.is-connected .bt-dev-icon {
+  background: rgba(52, 211, 153, 0.20);
+  color: #6ee7b7;
+}
+
+.bt-dev-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bt-dev-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bt-dev-status {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 1px;
+}
+
+.bt-device-row.is-connected .bt-dev-status {
+  color: #6ee7b7;
+}
+
+.bt-action-btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+}
+
+.bt-action-btn:hover {
+  background: var(--accent-color, #007AFF);
+  border-color: transparent;
+}
+
+.bt-device-row.is-connected .bt-action-btn:hover {
+  background: rgba(239, 68, 68, 0.85);
+  border-color: transparent;
+}
+
+.bt-action-btn:active {
+  transform: scale(0.94);
+}
+
+.bt-action-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.bt-empty {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
 .tray-overflow-app:hover {
   background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.26);

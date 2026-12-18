@@ -18,7 +18,7 @@ if %ERRORLEVEL% EQU 0 (
     echo.
     echo ===================================================
     echo [SUCCESS] Setup executable created at:
-    echo %~dp0bin\WDC_Setup_v1.0.0.exe
+    echo %~dp0bin\WDC_Setup_v1.0.1.exe
     echo ===================================================
 ) else (
     echo.

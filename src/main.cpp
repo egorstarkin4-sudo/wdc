@@ -219,7 +219,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     ULONG_PTR gdiplusToken = 0;
     Gdiplus::GdiplusStartup(&gdiplusToken, &gdiplusStartupInput, NULL);
 
-    LOG_INFO(L"=== Запуск WDC (Windows Desktop Customizer) v1.0.0 от автора Sade ===");
+    LOG_INFO(L"=== Запуск WDC (Windows Desktop Customizer) v1.0.1 от автора Sade ===");
 
     // Разбор аргументов командной строки
     int argc = 0;

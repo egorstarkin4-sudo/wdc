@@ -46,7 +46,7 @@ std::wstring ConfigManager::Utf8ToWString(const std::string& str) {
 
 std::string ConfigManager::GenerateDefaultJson() {
     json root;
-    root["version"] = "1.0.0";
+    root["version"] = "1.0.1";
     root["author"] = "Sade";
     root["settings"] = {
         {"theme", "auto"},
@@ -158,7 +158,7 @@ bool ConfigManager::LoadConfig(AppConfig& outConfig) {
 bool ConfigManager::SaveConfig(const AppConfig& config) {
     try {
         json j;
-        j["version"] = "1.0.0";
+        j["version"] = "1.0.1";
         j["author"] = "Sade";
         j["settings"] = {
             {"theme", WStringToUtf8(config.theme)},
@@ -201,7 +201,7 @@ bool ConfigManager::SaveConfig(const AppConfig& config) {
 
 std::string ConfigManager::GenerateDefaultWidgetsJson() {
     json root;
-    root["version"] = "1.0.0";
+    root["version"] = "1.0.1";
     root["author"] = "Sade";
     root["widgets"] = json::object();
     root["widgets"]["clock"] = {
@@ -374,7 +374,7 @@ void ConfigManager::EnsureWallpaperEngineCompatibility() {
 
 std::string ConfigManager::GenerateDefaultTaskbarJson() {
     json root;
-    root["version"] = "1.0.0";
+    root["version"] = "1.0.1";
     root["author"] = "Sade";
     root["replaceWindowsTaskbar"] = true;
     root["autohide"] = false;
